@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""系铃（TieBell）· Windows 11 蓝牙设备一键连接 / 断开。
+"""系铃（TieBell）· Windows 11 / 10 蓝牙设备一键连接 / 断开。
 
 入口：pywebview（WebView2）负责界面，bt_core 负责蓝牙，本文件负责窗口 / 托盘 / 全局热键 /
 单实例 / 工作线程。
