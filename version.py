@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+"""系铃 · 版本与对外链接（唯一出处）。
+
+改版本号只改这里；app.py / 界面 / 打包脚本都从这里读。
+版本号规则（与兰兰软件集其它工具一致）：
+  主版本.次版本.修订号 —— 新增功能升次版本，修问题升修订号，大改升主版本。
+历史：
+  1.0.0  2026-12-26  首版：一键连接 / 断开已配对蓝牙设备，托盘 + 全局热键 + 开机自启
+  1.1.0  2026-12-26  设备音量 / 静音 / 默认输出 / 正在发声指示；信号强度（上次发现）；
+                     使用说明 · 免责声明 · 关于与检查更新 · 兰兰软件集 · GitHub 仓库
+  1.2.0  2026-12-26  配对新设备：搜索附近未配对的蓝牙设备（带信号强度）并一键配对，
+                     可调起 Windows「添加设备」向导；通用设备连接（键盘 / 鼠标 / 手柄 /
+                     打印机等非音频设备也能连接、断开）；自动适配 WebView2 启动参数
+"""
+APP_NAME = "系铃"
+APP_ID = "TieBell"
+APP_EN = "TieBell"
+VERSION = "1.2.0"
+RELEASE_DATE = "2026-12-26"
+AUTHOR = "永远的兰兰"
+COPYRIGHT = "© 永远的兰兰 · Lanlan Eternal"
+LICENSE = "MIT"
+
+REPO_URL = "https://github.com/podcatcher962/TieBell"
+HUB_URL = "https://podcatcher962.github.io/"
+HUB_TOOL_ID = "tiebell"
+
+# 版本清单：主站 Pages（官方，最稳）→ GitHub raw（备）
+VERSIONS_URLS = (
+    "https://podcatcher962.github.io/versions.json",
+    "https://raw.githubusercontent.com/podcatcher962/podcatcher962.github.io/main/versions.json",
+)
+
+# 允许用系统浏览器打开的地址前缀（检查更新里出现的下载链也必须是这些官方地址）
+EXT_ALLOW = (
+    "https://podcatcher962.github.io/",
+    "https://github.com/podcatcher962/",
+    "https://raw.githubusercontent.com/podcatcher962/",
+    "https://gh-proxy.com/https://github.com/podcatcher962/",
+    "https://ghproxy.net/https://github.com/podcatcher962/",
+)
+
+CHANGELOG = [
+    ("1.2.0", "2026-12-26", "配对新设备：搜索附近未配对的蓝牙设备并一键配对；支持键盘 / 鼠标 / 手柄 / 打印机等所有蓝牙设备的连接与断开；可调起 Windows「添加设备」向导；自动适配 WebView2 启动参数"),
+    ("1.1.0", "2026-12-26", "设备音量 / 静音 / 设为默认输出；正在发声指示；信号强度（上次发现）；使用说明 · 免责声明 · 关于与检查更新 · 兰兰软件集 · GitHub 仓库"),
+    ("1.0.0", "2026-12-26", "首版：一键连接 / 断开已配对蓝牙设备，托盘 + 全局热键 + 开机自启"),
+]
