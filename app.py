@@ -235,12 +235,13 @@ HOTKEYS = [
 
 # --------------------------------------------------------------------------- settings
 def load_settings() -> dict:
-    data = {"pinned": False}
+    data = {"pinned": False, "auto_default": True}
     try:
         with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
             raw = json.load(f)
         if isinstance(raw, dict):
             data["pinned"] = bool(raw.get("pinned", False))
+            data["auto_default"] = bool(raw.get("auto_default", True))
     except Exception:
         pass
     return data
@@ -741,6 +742,7 @@ class Controller:
     def settings_info(self) -> dict:
         return {
             "pinned": bool(self.settings.get("pinned", False)),
+            "auto_default": bool(self.settings.get("auto_default", True)),
             "autostart": autostart_get(),
             "hotkey": self.hotkey,
             "hotkey_ok": bool(self.hotkey_ok),
@@ -777,11 +779,14 @@ class Controller:
             dd = dict(d)
             ep = _match_audio(d.get("name", ""), eps)
             if ep is not None:
+                _en = str(ep.get("name", "")).lower()
                 dd["audio"] = {
                     "id": ep["id"], "volume": ep["volume"], "mute": bool(ep["mute"]),
                     "default": bool(ep["default"]), "peak": ep["peak"],
                     "rate": ep["rate"], "bits": ep["bits"], "channels": ep["channels"],
                     "name": ep["name"],
+                    # 免提通道（HFP）：16kHz 单声道，声音又轻又闷 —— 提示并提供一键切回立体声
+                    "hfp": bool(any(x in _en for x in ("hands-free", "handsfree", "hands free", "免提", "hfp"))),
                 }
             else:
                 dd["audio"] = None
@@ -823,9 +828,10 @@ class Controller:
     def finish_action(self, op: str, dev_id: str, name: str, res: dict) -> None:
         with self.lock:
             self.pending = None
+        extra = dict(res.get("extra") or {})
         self.add_event(type="result", op=op, id=dev_id, name=name, ok=bool(res.get("ok")),
-                       key=res.get("key", ""), code=int(res.get("code", 0)))
-        log.info("action %s %s -> ok=%s key=%s code=%s", op, name, res.get("ok"), res.get("key"), res.get("code"))
+                       key=res.get("key", ""), code=int(res.get("code", 0)), **extra)
+        log.info("action %s %s -> ok=%s key=%s code=%s %s", op, name, res.get("ok"), res.get("key"), res.get("code"), extra or "")
 
     def do_disconnect_all(self) -> None:
         snap = bt_core.snapshot()
@@ -845,6 +851,54 @@ class Controller:
             self.pending = None
         self.add_event(type="result", op="disconnect_all", id="", name="", ok=not failed, key="disconnected" if not failed else "disconnect_failed", code=0, count=len(targets), failed=failed)
         log.info("disconnect_all count=%s failed=%s", len(targets), failed)
+
+    # -- audio helpers (worker / API)
+    def _stereo_endpoint(self, dev_name: str) -> dict | None:
+        """在活跃端点里找这台设备的立体声端点（避开 Hands-Free 免提）。"""
+        try:
+            eps = self.audio_svc.snapshot() if self.audio_svc is not None else []
+        except Exception:
+            eps = []
+        key = str(dev_name or "").strip().lower()
+        if not key:
+            return None
+        cands = []
+        for e in eps:
+            nm = str(e.get("name", "")).lower()
+            if key not in nm:
+                continue
+            if any(x in nm for x in ("hands-free", "handsfree", "hands free", "免提", "hfp")):
+                continue
+            cands.append(e)
+        if not cands:
+            return None
+        cands.sort(key=lambda e: (0 if e.get("default") else 1, -(int(e.get("channels") or 0))))
+        return cands[0]
+
+    def _wait_stereo_endpoint(self, dev_name: str, timeout: float = 5.0) -> dict | None:
+        end = time.monotonic() + timeout
+        while True:
+            ep = self._stereo_endpoint(dev_name)
+            if ep is not None:
+                return ep
+            if time.monotonic() >= end:
+                return None
+            time.sleep(0.22)
+
+    def _auto_default_audio(self, dev_name: str) -> str:
+        """连上音频设备后，把系统默认输出切到它的立体声端点；返回端点名（没切返回空）。"""
+        if not self.settings.get("auto_default", True) or self.audio_svc is None:
+            return ""
+        ep = self._wait_stereo_endpoint(dev_name, 5.2)
+        if ep is None:
+            return ""
+        try:
+            self.audio_svc.cmd.put(("default", ep["id"]))
+            log.info("auto default audio -> %s (%s)", ep.get("name"), ep["id"])
+            return str(ep.get("name", ""))
+        except Exception:
+            log.exception("auto default audio failed")
+            return ""
 
     # -- worker thread
     def worker_loop(self) -> None:
@@ -872,9 +926,41 @@ class Controller:
                         addr = bt_core.parse_addr(dev_id)
                         if op == "connect":
                             res = bt_core.connect_device(addr)
+                            if res.get("ok") and res.get("key") == "connected":
+                                dev = next((d for d in self.devices if d["id"] == dev_id), None)
+                                kind = (dev or {}).get("kind", "")
+                                if kind in ("headphones", "speaker", "audio", "mic"):
+                                    # 立体声端点可能晚 1~3 秒才出来；等它出来顺手设成默认输出
+                                    self.poll_extras()
+                                    epname = self._auto_default_audio(name)
+                                    if epname:
+                                        res = dict(res, extra={"auto_default": True})
+                            else:
+                                res = dict(res)
                         else:
                             res = bt_core.disconnect_device(addr)
                         self.finish_action(op, dev_id, name, res)
+                    elif op == "unpair":
+                        self.push_now(include_events=True)
+                        addr = bt_core.parse_addr(dev_id)
+                        res = bt_core.unpair_device(addr)
+                        self.finish_action("unpair", dev_id, name, res)
+                    elif op == "repair":
+                        self.push_now(include_events=True)
+                        addr = bt_core.parse_addr(dev_id)
+                        res = bt_core.unpair_device(addr)
+                        self.finish_action("repair", dev_id, name, res)
+                    elif op == "stereo":
+                        addr = bt_core.parse_addr(dev_id)
+                        r = bt_core.kick_stereo(addr)
+                        epname = ""
+                        if r.get("ok"):
+                            epname = self._auto_default_audio(name) or ""
+                        if r.get("ok"):
+                            res = {"ok": True, "key": "stereo", "code": 0, "extra": {"ep": epname}}
+                        else:
+                            res = {"ok": False, "key": r.get("key", "failed"), "code": int(r.get("code", 0))}
+                        self.finish_action("stereo", dev_id, name, res)
                 except Exception:
                     log.exception("job failed: %s %s", op, dev_id)
                     with self.lock:
@@ -991,6 +1077,13 @@ class Api:
         ctrl.wake()
         return {"ok": True, "settings": ctrl.settings_info()}
 
+    def toggle_auto_default(self):
+        with ctrl.lock:
+            ctrl.settings["auto_default"] = not bool(ctrl.settings.get("auto_default", True))
+        save_settings()
+        ctrl.wake()
+        return {"ok": True, "settings": ctrl.settings_info()}
+
     def set_autostart(self, enable):
         ok = autostart_set(bool(enable))
         ctrl.wake()
@@ -1035,12 +1128,104 @@ class Api:
             ctrl.jobs.put(("disconnect_all", "", ""))
             return {"ok": True}
 
+    def unpair(self, dev_id):
+        """解除配对（把设备从 Windows 删除）。"""
+        log.info("api.unpair %s", dev_id)
+        with ctrl.lock:
+            if ctrl.pending:
+                return {"ok": False, "busy": True}
+            dev = next((d for d in ctrl.devices if d["id"] == dev_id), None)
+            if not dev:
+                return {"ok": False, "error": "not_found"}
+            ctrl.pending = {"id": dev_id, "op": "unpair", "name": dev["name"]}
+            ctrl.jobs.put(("unpair", dev_id, dev["name"]))
+            return {"ok": True}
+
+    def repair(self, dev_id):
+        """重新配对：先解除配对，界面随后跳到「新设备」页自动重新搜索。"""
+        log.info("api.repair %s", dev_id)
+        with ctrl.lock:
+            if ctrl.pending:
+                return {"ok": False, "busy": True}
+            dev = next((d for d in ctrl.devices if d["id"] == dev_id), None)
+            if not dev:
+                return {"ok": False, "error": "not_found"}
+            ctrl.pending = {"id": dev_id, "op": "repair", "name": dev["name"]}
+            ctrl.jobs.put(("repair", dev_id, dev["name"]))
+            return {"ok": True}
+
+    def switch_stereo(self, dev_id):
+        """声音很轻 / 显示免提通道时：把 A2DP 立体声拉起来并设为默认输出。"""
+        log.info("api.switch_stereo %s", dev_id)
+        with ctrl.lock:
+            if ctrl.pending:
+                return {"ok": False, "busy": True}
+            dev = next((d for d in ctrl.devices if d["id"] == dev_id), None)
+            if not dev:
+                return {"ok": False, "error": "not_found"}
+            ctrl.pending = {"id": dev_id, "op": "stereo", "name": dev["name"]}
+            ctrl.jobs.put(("stereo", dev_id, dev["name"]))
+            return {"ok": True}
+
+    # -- 手机 / 平板连接后能做的事
+    def open_file_send(self):
+        """调起 Windows 蓝牙文件传送（发送文件到设备）。"""
+        try:
+            import subprocess
+            exe = _os.path.join(_os.environ.get("SystemRoot", r"C:\\Windows"), "System32", "fsquirt.exe")
+            if _os.path.isfile(exe):
+                subprocess.Popen([exe, "-send"], close_fds=True)
+                return {"ok": True}
+            _os.startfile("ms-settings:bluetooth")
+            return {"ok": True, "fallback": True}
+        except Exception:
+            log.exception("open_file_send failed")
+            return {"ok": False, "error": "open_failed"}
+
+    def open_file_recv(self):
+        """调起 Windows 蓝牙文件接收。"""
+        try:
+            import subprocess
+            exe = _os.path.join(_os.environ.get("SystemRoot", r"C:\\Windows"), "System32", "fsquirt.exe")
+            if _os.path.isfile(exe):
+                subprocess.Popen([exe, "-receive"], close_fds=True)
+                return {"ok": True}
+            _os.startfile("ms-settings:bluetooth")
+            return {"ok": True, "fallback": True}
+        except Exception:
+            log.exception("open_file_recv failed")
+            return {"ok": False, "error": "open_failed"}
+
+    def open_network_center(self):
+        """打开「网络连接」，配合手机开启蓝牙网络共享后使用「蓝牙网络连接」上网。"""
+        try:
+            import subprocess
+            subprocess.Popen(["control.exe", "ncpa.cpl"], close_fds=True)
+            return {"ok": True}
+        except Exception:
+            log.exception("open_network_center failed")
+            try:
+                _os.startfile("ms-settings:network-status")
+                return {"ok": True}
+            except Exception:
+                return {"ok": False, "error": "open_failed"}
+
     def open_bluetooth_settings(self):
         try:
             _os.startfile("ms-settings:bluetooth")
         except Exception:
             log.exception("open settings")
         return {"ok": True}
+
+    def open_devices_printers(self):
+        """打开「设备和打印机」（Windows 里也可在这里移除设备）。"""
+        try:
+            import subprocess
+            subprocess.Popen(["control.exe", "printers"], close_fds=True)
+            return {"ok": True}
+        except Exception:
+            log.exception("open devices printers failed")
+            return {"ok": False, "error": "open_failed"}
 
     # -- 音量（Core Audio）
     def set_volume(self, ep_id, value):
@@ -1082,10 +1267,10 @@ class Api:
         if svc is None:
             return {"ok": False, "error": "no-winrt"}
         try:
-            sec = float(seconds) if seconds else 12.0
+            sec = float(seconds) if seconds else 20.0
         except Exception:
-            sec = 12.0
-        svc.start_scan(max(5.0, min(30.0, sec)))
+            sec = 20.0
+        svc.start_scan(max(5.0, min(40.0, sec)))
         return {"ok": True}
 
     def pair_stop(self):
@@ -1201,7 +1386,7 @@ def main() -> int:
         log.exception("signal service start failed")
         ctrl.signal_svc = None
     try:
-        ctrl.pair_svc = bt_pair.PairService(12.0)
+        ctrl.pair_svc = bt_pair.PairService(20.0)
         ctrl.pair_svc.on_paired = ctrl.wake
         ctrl.pair_svc.start()
     except Exception:

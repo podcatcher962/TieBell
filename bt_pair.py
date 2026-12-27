@@ -114,15 +114,28 @@ class PairService(threading.Thread):
         self._watcher = None
         self._pairing = None
         self._pair_result = None
+        self._session = 0
+        self._scan_t0 = 0.0
 
     # ------------------------------------------------------------ 供界面读取
     def snapshot(self) -> dict:
         now = time.time()
         with self._lock:
+            t0 = self._scan_t0
+
+            def _key(k: str):
+                d = self._devices[k]
+                fs = float(d.get("first_seen") or 0.0) or t0
+                # 搜索开始后才冒出来的设备（刚开机 / 刚进配对模式）置顶，其余按信号从强到弱
+                late = 1 if (t0 and fs - t0 >= 1.2) else 0
+                return (0 if late else 1, -int(d.get("rssi") or 0), fs)
+
             devs = []
-            for did in sorted(self._devices.keys(),
-                              key=lambda k: -int(self._devices[k].get("rssi") or -999)):
+            for did in sorted(self._devices.keys(), key=_key):
                 d = dict(self._devices[did])
+                fs = float(d.pop("first_seen", 0.0) or 0.0)
+                d["fresh"] = bool(t0 and fs - t0 >= 1.2)
+                d["age"] = round(max(0.0, now - fs), 1) if fs else 0
                 devs.append(d)
             left = max(0.0, self._scan_until - now) if self._scanning else 0.0
             return {
@@ -144,7 +157,7 @@ class PairService(threading.Thread):
 
     def pair(self, device_id: str) -> bool:
         with self._lock:
-            if device_id not in self._infos:
+            if device_id not in self._infos and device_id not in self._devices:
                 return False
         self.cmd.put(("pair", str(device_id)))
         return True
@@ -173,6 +186,8 @@ class PairService(threading.Thread):
                     "address": addr,
                     "rssi": int(rssi) if isinstance(rssi, int) else int(cur.get("rssi") or 0),
                     "can_pair": bool(can_pair) if can_pair is not None else bool(cur.get("can_pair", True)),
+                    "first_seen": cur.get("first_seen") or time.time(),
+                    "via": cur.get("via") or "aep",
                 }
         except Exception:
             log.exception("pair watcher added")
@@ -223,6 +238,7 @@ class PairService(threading.Thread):
     def _stop_watcher(self) -> None:
         w = self._watcher
         self._watcher = None
+        self._session += 1  # 让还在跑的主动查询线程收手
         if w is not None:
             try:
                 w.remove_added(self._on_added)
@@ -255,12 +271,72 @@ class PairService(threading.Thread):
             w.start()
             self._watcher = w
             self._scan_total = seconds
-            self._scan_until = time.time() + seconds
+            self._scan_t0 = time.time()
+            self._scan_until = self._scan_t0 + seconds
             self._scanning = True
+            token = self._session
+            threading.Thread(target=self._inquiry_loop, args=(token,), daemon=True, name="pair-inquiry").start()
             log.info("pair scan started (%.0fs)", seconds)
         except Exception as e:
             log.exception("pair scan start failed")
             self._pair_result = {"id": "", "ok": False, "status": -1, "text": "无法搜索附近设备：%s" % e}
+
+    def _inquiry_loop(self, token: int) -> None:
+        """额外跑一轮 Win32 蓝牙主动查询（约 10 秒一次），补上 watcher 没冒出来的设备。
+
+        只收「完全没配对过」的设备；已经配对的设备不在这里出现（它们在主界面）。
+        """
+        try:
+            import ctypes
+            import bt_core as bc
+        except Exception:
+            return
+        try:
+            sp = bc.BLUETOOTH_DEVICE_SEARCH_PARAMS()
+            sp.dwSize = ctypes.sizeof(sp)
+            sp.fReturnAuthenticated = False
+            sp.fReturnRemembered = False
+            sp.fReturnUnknown = True
+            sp.fReturnConnected = False
+            sp.fIssueInquiry = True
+            sp.cTimeoutMultiplier = 8
+            sp.hRadio = None
+            info = bc._new_info()
+            ctypes.set_last_error(0)
+            h = bc._bth.BluetoothFindFirstDevice(ctypes.byref(sp), ctypes.byref(info))
+            if not h:
+                return
+            try:
+                while True:
+                    if self._session != token or not self._scanning:
+                        break
+                    try:
+                        addr = int(info.Address.ullLong)
+                        if not info.fAuthenticated and not info.fRemembered:
+                            did = bc.addr_key(addr)
+                            name = (info.szName or "").strip()
+                            now = time.time()
+                            with self._lock:
+                                cur = self._devices.get(did)
+                                if cur is None:
+                                    self._devices[did] = {
+                                        "id": did, "name": name, "address": bc.fmt_addr(addr),
+                                        "rssi": 0, "can_pair": True, "first_seen": now,
+                                        "via": "inquiry", "cod": int(info.ulClassofDevice),
+                                    }
+                                else:
+                                    if not cur.get("name") and name:
+                                        cur["name"] = name
+                                    cur["cod"] = int(info.ulClassofDevice)
+                    except Exception:
+                        pass
+                    info = bc._new_info()
+                    if not bc._bth.BluetoothFindNextDevice(h, ctypes.byref(info)):
+                        break
+            finally:
+                bc._bth.BluetoothFindDeviceClose(h)
+        except Exception:
+            log.exception("inquiry loop")
 
     def _on_pairing_requested(self, sender, args) -> None:
         """设备要求确认 / 要 PIN 时的回调：能自动确认的直接确认。"""
@@ -302,6 +378,30 @@ class PairService(threading.Thread):
             log.warning("pair_async error: %r", e)
             return 19
 
+    async def _resolve_info(self, did: str):
+        """给主动查询先发现、watcher 还没送来的设备补一个 DeviceInformation。"""
+        try:
+            sel = _bt.BluetoothDevice.get_device_selector_from_pairing_state(False)
+            items = await _en.DeviceInformation.find_all_async(
+                sel, _PROPS, _en.DeviceInformationKind.ASSOCIATION_ENDPOINT)
+            for it in items:
+                try:
+                    props = it.properties
+                    addr = _norm_addr(_unbox(props["System.Devices.Aep.DeviceAddress"]))
+                    if addr == did:
+                        with self._lock:
+                            self._infos[did] = it
+                        return it
+                    if _norm_addr(str(getattr(it, "id", "")).split("-")[-1]) == did:
+                        with self._lock:
+                            self._infos[did] = it
+                        return it
+                except Exception:
+                    continue
+        except Exception as e:
+            log.warning("resolve_info failed: %r", e)
+        return None
+
     def _do_pair(self, device_id: str) -> None:
         self._stop_watcher()
         with self._lock:
@@ -309,6 +409,12 @@ class PairService(threading.Thread):
             self._pairing = device_id
             self._pair_result = None
         status = 19
+        if info is None:
+            try:
+                info = self._loop.run_until_complete(asyncio.wait_for(self._resolve_info(device_id), 8.0))
+            except Exception:
+                log.exception("resolve device for pair failed")
+                info = None
         if info is None:
             status = 19
         else:

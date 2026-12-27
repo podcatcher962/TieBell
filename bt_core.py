@@ -100,6 +100,8 @@ _bth.BluetoothEnumerateInstalledServices.argtypes = [
 _bth.BluetoothEnumerateInstalledServices.restype = _wt.DWORD
 _bth.BluetoothSetServiceState.argtypes = [_HANDLE, ctypes.POINTER(BLUETOOTH_DEVICE_INFO), ctypes.POINTER(GUID), _wt.DWORD]
 _bth.BluetoothSetServiceState.restype = _wt.DWORD
+_bth.BluetoothRemoveDevice.argtypes = [ctypes.POINTER(BLUETOOTH_ADDRESS)]
+_bth.BluetoothRemoveDevice.restype = _wt.DWORD
 
 _adv.OpenSCManagerW.argtypes = [_wt.LPCWSTR, _wt.LPCWSTR, _wt.DWORD]
 _adv.OpenSCManagerW.restype = _HANDLE
@@ -127,6 +129,7 @@ ERROR_SEM_TIMEOUT = 121
 ERROR_GEN_FAILURE = 31
 ERROR_NOT_SUPPORTED = 50
 ERROR_SERVICE_NOT_ACTIVE = 1062
+ERROR_NOT_READY = 21
 
 GUID_A2DP_SINK = "0000110b-0000-1000-8000-00805f9b34fb"    # 对端是音频接收端（音箱/耳机）
 GUID_A2DP_SRC = "0000110a-0000-1000-8000-00805f9b34fb"     # 对端是音频源
@@ -155,6 +158,8 @@ _AUDIO_SET = {
 }
 _CONTROL_SET = {GUID_AVRCP_TG, GUID_AVRCP_CT, GUID_PNP}
 _EXTRA_ORDER = [GUID_HANDSFREE, GUID_HANDSFREE_AG, GUID_HEADSET, GUID_A2DP_SRC, GUID_AVRCP_TG, GUID_AVRCP_CT, GUID_PNP]
+# 音频设备：先把 AVRCP 拉起来（A2DP 高音质通道要靠它带起来），再补免提
+_AUDIO_EXTRA_ORDER = [GUID_AVRCP_TG, GUID_AVRCP_CT, GUID_A2DP_SINK, GUID_A2DP_SRC, GUID_HEADSET, GUID_HANDSFREE, GUID_HANDSFREE_AG, GUID_PNP]
 
 _SVC_TTL = 30.0
 _svc_cache: dict[int, tuple[float, list[str]]] = {}
@@ -419,6 +424,23 @@ _KIND_LABEL = {
 _AUDIO_KINDS = {"headphones", "speaker", "audio", "mic"}
 _INPUT_KINDS = {"keyboard", "mouse", "gamepad", "combo", "input"}
 
+# 连上手机 / 平板之后能做什么：从设备支持的服务推断
+_CAP_SERVICES = {
+    "file": ("00001105",),                               # OBEX Object Push：互传文件
+    "pan": ("00001115", "00001116"),                     # PANU / NAP：蓝牙网络共享
+    "contacts": ("0000112f",),                           # PBAP：通讯录
+    "sms": ("00001132",),                                # MAP：短信 / 通知
+    "audio_in": ("0000110a",),                           # A2DP Source：把手机声音送到电脑
+    "call": ("0000111e", "0000111f"),                    # HFP：通话音频
+}
+
+
+def _caps_of(kind: str, svcs: list[str]) -> list[str]:
+    if kind not in ("phone", "computer"):
+        return []
+    keys = {s[:8] for s in svcs}
+    return [cap for cap, gs in _CAP_SERVICES.items() if any(g in keys for g in gs)]
+
 
 def _kind_of(cod: int, svcs: list[str]) -> str:
     major = (cod >> 8) & 0x1F
@@ -617,9 +639,15 @@ def connect_device(addr: int) -> dict:
             time.sleep(0.25)
         for s in primaries:
             r = _set_service(addr, s, True)
+            if r == ERROR_INVALID_PARAMETER:
+                # 87：服务状态残留（上次连接没清干净 / 已使能但链路不在）——
+                # 先关掉再开一次，不能直接当失败
+                _set_service(addr, s, False)
+                time.sleep(0.18)
+                r = _set_service(addr, s, True)
             if r == 0:
                 _memo_add(addr, [s])
-                connected = _wait_connected(addr, 2.2)
+                connected = _wait_connected(addr, 3.4)
                 if connected:
                     used_primary = s
                     break
@@ -636,11 +664,55 @@ def connect_device(addr: int) -> dict:
         code = best_err if best_err else ERROR_INVALID_PARAMETER
         return _res(False, err_key(code), code)
 
-    # 其余服务（HFP / AVRCP 等）在后台并行补齐，不阻塞界面
+    # 其余服务在后台并行补齐，不阻塞界面；音频设备先把 AVRCP 起来把 A2DP 立体声带出来
     extras = [s for s in candidates if s != used_primary and s in (_AUDIO_SET | _CONTROL_SET)]
-    extras.sort(key=lambda s: _EXTRA_ORDER.index(s) if s in _EXTRA_ORDER else 99)
+    if kind in _AUDIO_KINDS:
+        extras.sort(key=lambda s: _AUDIO_EXTRA_ORDER.index(s) if s in _AUDIO_EXTRA_ORDER else 99)
+    else:
+        extras.sort(key=lambda s: _EXTRA_ORDER.index(s) if s in _EXTRA_ORDER else 99)
     _start_extras(addr, extras)
     return _res(True, "connected", 0)
+
+
+def kick_stereo(addr: int) -> dict:
+    """「免提通道」声音小、单声道时的修复：把 A2DP 立体声链路拉起来。
+
+    实测（TG659）：只连着免提（HFP）时，系统里只有「… Hands-Free」一个 16 kHz 单声道端点；
+    把 AVRCP 使能一遍后，A2DP 立体声端点（44.1 kHz 双声道）出现、免提端点消失。
+    """
+    res = {"ok": False, "key": "failed", "code": 0, "services": {}}
+    info = get_device(addr)
+    if not info:
+        res.update(key="not_found", code=ERROR_NOT_FOUND)
+        return res
+    for g, name in ((GUID_AVRCP_TG, "avrcp_tg"), (GUID_AVRCP_CT, "avrcp_ct"), (GUID_A2DP_SINK, "a2dp")):
+        try:
+            r = _set_service(addr, g, True)
+        except Exception:
+            r = -1
+        if r == ERROR_INVALID_PARAMETER:
+            r = 0  # 已使能，不算错
+        res["services"][name] = int(r)
+    res.update(ok=True, key="ok", code=0)
+    return res
+
+
+def unpair_device(addr: int) -> dict:
+    """解除配对（从 Windows 里删掉这台设备）。返回 ok / key / code。"""
+    a = BLUETOOTH_ADDRESS()
+    a.ullLong = int(addr)
+    ctypes.set_last_error(0)
+    r = int(_bth.BluetoothRemoveDevice(ctypes.byref(a)))
+    if r == 0:
+        with _memo_lock:
+            _memo.pop(addr_key(addr), None)
+            _memo_save_locked()
+        with _svc_lock:
+            _svc_cache.pop(addr, None)
+        return _res(True, "unpaired", 0)
+    key = {ERROR_NOT_FOUND: "not_found", ERROR_ACCESS_DENIED: "denied",
+           ERROR_NOT_READY: "busy"}.get(r, "failed")
+    return _res(False, key, r)
 
 
 def disconnect_device(addr: int) -> dict:
@@ -724,6 +796,7 @@ def snapshot() -> dict:
         addr = int(info.Address.ullLong)
         cod = int(info.ulClassofDevice)
         candidates, kind = _candidate_services(addr, info.szName or "", cod, info)
+        real_svcs = services_of(addr, info)  # 只算系统真正装着的服务，不拿类型推断凑数
         devices.append({
             "id": addr_key(addr),
             "name": info.szName or "未命名设备",
@@ -733,6 +806,7 @@ def snapshot() -> dict:
             "connected": bool(info.fConnected),
             "connectable": bool(_primary_services(kind, candidates)),
             "lastUsed": _st_to_epoch(info.stLastUsed),
+            "caps": _caps_of(kind, real_svcs),
         })
 
     # 排序：已连接最前 → 可连接的音频设备（最近使用优先）→ 其它设备

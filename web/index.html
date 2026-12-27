@@ -351,6 +351,71 @@
   .pair-wiz{margin-top:16px; padding-top:12px; border-top:1px solid var(--line);}
   .pair-wiz .upd-note{margin-top:7px; line-height:1.65;}
 
+  /* ---------- 卡片右侧「⋯」与弹出菜单 ---------- */
+  .kebab{width:24px; height:34px; flex:none; margin-left:-4px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:#7E8CA1;
+    transition:background .15s, color .15s;}
+  .kebab:hover{background:rgba(255,255,255,.08); color:#E6EDF7;}
+  .kebab[disabled]{opacity:.35; pointer-events:none;}
+  .kebab:active{transform:scale(.93);}
+  .kebab svg{width:15px; height:15px;}
+  .cmenu{position:absolute; z-index:26; min-width:168px; padding:5px; border-radius:13px;
+    background:linear-gradient(180deg,#232B3A 0%,#1C2330 100%); border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 16px 40px rgba(0,0,0,.60), inset 0 1px 0 rgba(255,255,255,.06);
+    animation:sheetIn .16s cubic-bezier(.2,.85,.25,1) both;}
+  .cmenu[hidden]{display:none;}
+  .cmenu button{width:100%; height:34px; padding:0 10px; border-radius:9px; display:flex; align-items:center; gap:8px;
+    font-size:12.5px; color:#DCE5F1; text-align:left; transition:background .14s, color .14s;}
+  .cmenu button:hover{background:rgba(255,255,255,.08); color:#fff;}
+  .cmenu button.danger{color:#FFB4B4;}
+  .cmenu button.danger:hover{background:rgba(248,113,113,.14); color:#FFD0D0;}
+  .cmenu button svg{width:14px; height:14px; flex:none; opacity:.85;}
+  .cmenu .sep{height:1px; margin:4px 6px; background:rgba(255,255,255,.08);}
+
+  /* ---------- 免提通道提示 / 手机平板能做什么 ---------- */
+  .hfp{display:flex; align-items:center; gap:8px; margin-top:10px; padding:7px 9px; border-radius:10px;
+    background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.22); font-size:11.5px; line-height:1.5; color:#FBD98A;}
+  .hfp[hidden]{display:none;}
+  .hfp-txt{flex:1; min-width:0;}
+  .hfp-txt b{color:#FFE9B8; font-weight:600;}
+  .hfp-btn{flex:none; height:26px; padding:0 9px; border-radius:8px; font-size:11.5px; font-weight:600; color:#1E1605;
+    background:linear-gradient(180deg,#FCD34D 0%,#F5B726 100%); transition:filter .15s, transform .1s;}
+  .hfp-btn:hover{filter:brightness(1.06);} .hfp-btn:active{transform:scale(.96);}
+  .hfp-btn[disabled]{opacity:.5; pointer-events:none;}
+
+  .caps{margin-top:9px; padding-top:9px; border-top:1px solid rgba(255,255,255,.055);}
+  .caps[hidden]{display:none;}
+  .caps-t{font-size:11px; color:#7F8CA0; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+  .caps-t b{color:#A9B9CE; font-weight:600;}
+  .caps-b{display:flex; flex-wrap:wrap; gap:6px;}
+  .cap-btn{height:28px; padding:0 10px; border-radius:9px; font-size:11.5px; font-weight:600; color:#BFD6F5;
+    background:rgba(59,130,246,.10); border:1px solid rgba(59,130,246,.22); transition:background .15s, border-color .15s, color .15s, transform .1s;}
+  .cap-btn:hover{background:rgba(59,130,246,.18); border-color:rgba(59,130,246,.36); color:#E2F0FF;}
+  .cap-btn:active{transform:scale(.96);}
+  .cap-txt{width:100%; font-size:11px; color:#6C7789; line-height:1.6; margin-top:1px;}
+
+  /* ---------- 配对页：刚出现标签 / 信号说明 ---------- */
+  .prow.fresh{border-color:rgba(52,211,153,.30); background:rgba(52,211,153,.055);}
+  .p-fresh{flex:none; display:inline-flex; align-items:center; height:17px; padding:0 5px; border-radius:6px; font-size:10px; font-weight:700; letter-spacing:.2px;
+    color:#0B2A1E; background:linear-gradient(180deg,#6EE7B7 0%,#34D399 100%);}
+  .sig-word{font-size:10.5px; font-weight:600; color:#8FA0B6; margin-left:1px;}
+  .sig-word.strong{color:#4ADFA9;}
+  .sig-word.mid{color:#FBBF24;}
+  .sig-word.weak{color:#94A3B8;}
+
+  /* ---------- 确认弹窗 ---------- */
+  .dlg-mask{position:absolute; inset:0; z-index:34; background:rgba(4,6,10,.58); display:flex; align-items:center; justify-content:center; padding:0 22px;}
+  .dlg-mask[hidden]{display:none;}
+  .dlg{width:100%; max-width:330px; padding:16px 16px 12px; border-radius:16px; background:linear-gradient(180deg,#222A39 0%,#1B2230 100%);
+    border:1px solid rgba(255,255,255,.12); box-shadow:0 22px 50px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.06);
+    animation:sheetIn .18s cubic-bezier(.2,.85,.25,1) both;}
+  .dlg-t{font-size:14.5px; font-weight:700; color:#F3F7FC; line-height:1.45;}
+  .dlg-d{margin-top:7px; font-size:12.5px; line-height:1.7; color:#AAB7C9;}
+  .dlg-d b{color:#E5EDF8; font-weight:600;}
+  .dlg-b{display:flex; gap:8px; margin-top:14px;}
+  .dlg-b .btn{flex:1; height:36px;}
+  .dlg-b .btn.danger{color:#fff; background:linear-gradient(180deg,#F06363 0%,#D94141 100%); border-color:transparent;}
+  .dlg-b .btn.danger:hover{filter:brightness(1.07);}
+
   /* ---------- toast ---------- */
   .toast-wrap{position:absolute; left:0; right:0; bottom:52px; z-index:30; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 14px; pointer-events:none;}
   .toast{max-width:100%; display:flex; align-items:flex-start; gap:9px; padding:10px 14px 10px 10px; border-radius:14px;
@@ -459,6 +524,10 @@
       <div><div class="st">窗口置顶</div><div class="sd">面板始终显示在其他窗口上方</div></div>
       <button class="switch" id="swPinned" title="窗口置顶" aria-label="窗口置顶"></button>
     </div>
+    <div class="srow">
+      <div><div class="st">连上音频设备自动切默认输出</div><div class="sd">连上耳机 / 音箱时，自动切到它的立体声输出</div></div>
+      <button class="switch" id="swAutoDefault" title="连上音频设备自动切默认输出" aria-label="连上音频设备自动切默认输出"></button>
+    </div>
     <div class="sheet-nav">
       <button type="button" data-page="help" title="使用说明">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
@@ -477,6 +546,26 @@
       适配器：<b id="sheetAdapter">—</b><br>
       呼出快捷键：<b id="sheetHotkey">Ctrl+Alt+B</b><br>
       关闭面板后程序仍在托盘运行
+    </div>
+  </div>
+
+  <!-- 卡片「⋯」弹出菜单 -->
+  <div class="cmenu" id="cmenu" hidden>
+    <button type="button" data-cm="repair" id="cmRepair">重新配对（删除后重搜）</button>
+    <button type="button" data-cm="settings">打开 Windows 蓝牙设置</button>
+    <div class="sep"></div>
+    <button type="button" class="danger" data-cm="unpair" id="cmUnpair">解除配对（删除设备）</button>
+  </div>
+
+  <!-- 通用确认弹窗 -->
+  <div class="dlg-mask" id="dlgMask" hidden>
+    <div class="dlg" role="dialog" aria-modal="true">
+      <div class="dlg-t" id="dlgT"></div>
+      <div class="dlg-d" id="dlgD"></div>
+      <div class="dlg-b">
+        <button class="btn" type="button" id="dlgCancel">取消</button>
+        <button class="btn primary" type="button" id="dlgOk">确定</button>
+      </div>
     </div>
   </div>
 
@@ -508,7 +597,8 @@
     alertCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.4v5.4"/><path d="M12 16.4h.01"/></svg>',
     infoCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.4"/><path d="M12 7.6h.01"/></svg>',
     volOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>',
-    volMute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>'
+    volMute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.6L12 5.6v12.8L7.6 14.5H4z"/><path d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>'
   };
 
   var DEFAULT_REPO = 'https://github.com/podcatcher962/TieBell';
@@ -534,10 +624,10 @@
     devices: [],
     adapter: null,
     pending: null,
-    settings: { pinned:false, autostart:false, hotkey:'Ctrl+Alt+B', hotkey_ok:true, version:'{{VERSION}}', release:'', copyright:'', license:'MIT', author:'', repo:DEFAULT_REPO, hub:'', changelog:[], audio_ok:false, signal_ok:false },
+    settings: { pinned:false, auto_default:true, autostart:false, hotkey:'Ctrl+Alt+B', hotkey_ok:true, version:'{{VERSION}}', release:'', copyright:'', license:'MIT', author:'', repo:DEFAULT_REPO, hub:'', changelog:[], audio_ok:false, signal_ok:false },
     page: null,
     upd: { state: 'idle', res: null },
-    pair: { ok:true, scanning:false, left:0, total:12, devices:[], pairing:null, pendId:null, pendAt:0, result:null, resName:'', scanSeen:false, names:{} },
+    pair: { ok:true, scanning:false, left:0, total:20, devices:[], pairing:null, pendId:null, pendAt:0, result:null, resName:'', scanSeen:false, names:{}, confirm:null },
     volDraft: {}, volHoldUntil: {},
     muteDraft: {}, muteHoldUntil: {}
   };
@@ -567,6 +657,9 @@
       case 'no_service': return '这台设备没有可用的连接服务，请删除配对后重新配对一次，或到 Windows 设置里连接。';
       case 'unsupported': return '设备或驱动不支持这个操作。';
       case 'disconnect_failed': return '设备还在连接中，请再试一次。';
+      case 'unpaired': return '已解除配对。';
+      case 'busy': return '设备状态正在变化，请稍等一两秒再试一次。';
+      case 'stereo_failed': return '没能在系统里切回立体声，可以断开后重新连接，或到 Windows 设置里断开再连一次。';
       default: return e.code ? ('操作失败（错误码 ' + e.code + '）') : '操作失败，请稍后重试。';
     }
   }
@@ -595,7 +688,7 @@
   function handleEvent(e){
     if (!e || e.type !== 'result') return;
     if (e.op === 'connect'){
-      if (e.ok) toast('ok', '已连接 ' + e.name, '');
+      if (e.ok) toast('ok', '已连接 ' + e.name, e.auto_default ? '已自动切为系统默认播放设备' : '');
       else toast('bad', '连不上 ' + e.name, failText(e));
     } else if (e.op === 'disconnect'){
       if (e.ok) toast('ok', '已断开 ' + e.name, '设备已释放，手机可以连了');
@@ -603,8 +696,43 @@
     } else if (e.op === 'disconnect_all'){
       if (e.ok) toast('ok', '已断开全部设备', '设备已释放，手机可以连了');
       else toast('bad', '有设备没能断开', ((e.failed || []).join('、') || '未知设备') + ' 仍处于连接状态，请再试一次。');
+    } else if (e.op === 'unpair'){
+      if (e.ok) toast('ok', '已删除「' + e.name + '」', '已从电脑解除配对，想再用需要重新配对');
+      else toast('bad', '没能删除「' + e.name + '」', e.key === 'denied' ? '系统拒绝了：请用管理员身份运行系铃，或到 Windows 设置里删除。' : failText(e));
+      setTimeout(resync, 350);
+    } else if (e.op === 'repair'){
+      if (e.ok){
+        toast('info', '已删除「' + e.name + '」', '让它进入配对模式，正在重新搜索…');
+        setTimeout(function(){ resync(); openPair(); }, 420);
+      } else {
+        toast('bad', '没能重新配对「' + e.name + '」', e.key === 'denied' ? '系统拒绝了删除设备：请用管理员身份运行系铃，或到 Windows 设置里删除后重新添加。' : failText(e));
+      }
+      setTimeout(resync, 350);
+    } else if (e.op === 'stereo'){
+      if (e.ok) toast('ok', '已切回立体声', e.ep ? ('默认输出：' + e.ep) : 'A2DP 立体声通道已拉起，声音会明显变响');
+      else toast('bad', '没能切回立体声', failText(e));
     }
   }
+
+  /* ---------------- 通用确认弹窗 ---------------- */
+  var dlgCb = null;
+  function openDlg(opt){
+    $('#dlgT').textContent = opt.title || '';
+    $('#dlgD').innerHTML = opt.desc || '';
+    var ok = $('#dlgOk'), cancel = $('#dlgCancel');
+    ok.textContent = opt.ok || '确定';
+    ok.className = 'btn ' + (opt.danger ? 'danger' : 'primary');
+    cancel.textContent = opt.cancel || '取消';
+    dlgCb = opt.onOk || null;
+    $('#dlgMask').hidden = false;
+  }
+  function closeDlg(){ $('#dlgMask').hidden = true; dlgCb = null; }
+  $('#dlgCancel').addEventListener('click', closeDlg);
+  $('#dlgMask').addEventListener('click', function(e){ if (e.target === this) closeDlg(); });
+  $('#dlgOk').addEventListener('click', function(){
+    var cb = dlgCb; closeDlg();
+    if (cb) cb();
+  });
 
   /* ---------------- effective (optimistic) volume / mute ---------------- */
   function effVolume(d){
@@ -742,12 +870,22 @@
         '<div class="meta"><div class="name"></div><div class="sub"><span class="dot"></span><span class="s-main"></span><span class="s-rest"></span>' +
           '<span class="sig" hidden><i></i><i></i><i></i><i></i><b></b></span></div></div>' +
         '<div class="act-slot"></div>' +
+        '<button class="kebab" type="button" data-act="menu" title="更多操作（重新配对 / 解除配对）" aria-label="更多操作">' + ICON.more + '</button>' +
       '</div>' +
       '<div class="vol" hidden>' +
         '<button class="vbtn" type="button" data-act="mute" title="静音"></button>' +
         '<input class="vrange" type="range" min="0" max="100" step="1" aria-label="音量">' +
         '<span class="vpct">0%</span>' +
         '<button class="vdef" type="button" data-act="default">设为默认</button>' +
+      '</div>' +
+      '<div class="hfp" hidden>' +
+        '<div class="hfp-txt"><b>当前走的是免提通道</b>（16 kHz 单声道），所以声音又轻又闷</div>' +
+        '<button class="hfp-btn" type="button">切回立体声</button>' +
+      '</div>' +
+      '<div class="caps" hidden>' +
+        '<div class="caps-t"></div>' +
+        '<div class="caps-b"></div>' +
+        '<div class="cap-txt"></div>' +
       '</div>';
     return {
       el: el,
@@ -765,6 +903,13 @@
       vrange: el.querySelector('.vrange'),
       vpct: el.querySelector('.vpct'),
       vdef: el.querySelector('.vdef'),
+      hfp: el.querySelector('.hfp'),
+      hfpBtn: el.querySelector('.hfp-btn'),
+      caps: el.querySelector('.caps'),
+      capsT: el.querySelector('.caps-t'),
+      capsB: el.querySelector('.caps-b'),
+      capTxt: el.querySelector('.cap-txt'),
+      capsKey: '',
       kind: '',
       actionKey: ''
     };
@@ -791,6 +936,8 @@
     var main, rest;
     if (isPending){
       if (p.op === 'connect'){ main = '正在连接'; rest = '…'; }
+      else if (p.op === 'unpair' || p.op === 'repair'){ main = '正在解除配对'; rest = '…'; }
+      else if (p.op === 'stereo'){ main = '正在切回立体声'; rest = '…'; }
       else { main = '正在断开'; rest = '…'; }
     } else if (d.connected){
       main = '已连接'; rest = '· ' + (d.typeLabel || '蓝牙设备');
@@ -836,18 +983,27 @@
         c.slot.innerHTML = '<span class="act busy connect"><span class="spinner"></span>连接中</span>';
       } else if (key === 'busy:disconnect'){
         c.slot.innerHTML = '<span class="act busy disconnect"><span class="spinner"></span>断开中</span>';
+      } else {
+        c.slot.innerHTML = '<span class="act busy"><span class="spinner"></span>处理中</span>';
       }
     }
     var btn = c.slot.querySelector('button.act');
     if (btn) btn.disabled = !!S.pending;
+    var kbBtn = c.el.querySelector('button.kebab');
+    if (kbBtn) kbBtn.disabled = !!S.pending;
 
     /* 音量条：仅已连接且系统里有对应音频输出的设备显示 */
     var a = d.connected ? d.audio : null;
     if (!a){
       if (!c.volBox.hidden) c.volBox.hidden = true;
+      if (!c.hfp.hidden) c.hfp.hidden = true;
+      renderCaps(c, d);
       return;
     }
     if (c.volBox.hidden) c.volBox.hidden = false;
+    var showHfp = !!a.hfp;
+    if (c.hfp.hidden !== !showHfp) c.hfp.hidden = !showHfp;
+    if (c.hfpBtn.disabled !== !!S.pending) c.hfpBtn.disabled = !!S.pending;
     var vol = Math.max(0, Math.min(100, Math.round(effVolume({ audio: a }))));
     var muted = d.connected ? effMute({ audio: a }) : !!a.mute;
     var playing = !muted && vol > 0 && Number(a.peak) > 0.02;
@@ -875,12 +1031,54 @@
       if (c.vdef.textContent !== '设为默认'){ c.vdef.textContent = '设为默认'; c.vdef.classList.remove('on'); }
       c.vdef.title = '把系统默认播放设备切到它';
     }
+    renderCaps(c, d);
+  }
+
+  /* 手机 / 平板连上以后能做什么：按系统真实枚举到的蓝牙服务显示 */
+  var CAP_LABEL = { file: '互传文件', pan: '网络共享上网', contacts: '同步通讯录', sms: '短信 / 通知', audio_in: '手机声音送到电脑', call: '通话音频' };
+  function renderCaps(c, d){
+    var kind = d.kind || 'device';
+    var want = !!d.connected && (kind === 'phone' || kind === 'computer');
+    if (!want){
+      if (!c.caps.hidden) c.caps.hidden = true;
+      return;
+    }
+    var caps = d.caps || [];
+    var key = kind + '|' + caps.join(',');
+    if (c.capsKey !== key){
+      c.capsKey = key;
+      var isTab = kind === 'computer';
+      c.capsT.innerHTML = '<b>' + (isTab ? '平板 / 电脑' : '手机') + '</b>已连接 · 用这台电脑还能做什么';
+      var hasFile = caps.indexOf('file') >= 0, hasPan = caps.indexOf('pan') >= 0;
+      var btns = '';
+      if (hasFile){
+        btns += '<button class="cap-btn" type="button" data-cap="send">发文件给它</button>' +
+                '<button class="cap-btn" type="button" data-cap="recv">从它接收文件</button>';
+      }
+      if (hasPan) btns += '<button class="cap-btn" type="button" data-cap="pan">蓝牙网络共享</button>';
+      btns += '<button class="cap-btn" type="button" data-cap="settings">蓝牙与设备设置</button>';
+      c.capsB.innerHTML = btns;
+      var lines = [];
+      if (caps.length){
+        lines.push('它支持：' + caps.map(function(k){ return CAP_LABEL[k] || k; }).join('、') + '。');
+      } else {
+        lines.push('没有查到它公开的蓝牙服务（不少手机不主动上报），可以到「蓝牙与设备设置」里查看它具体有哪些服务。');
+      }
+      if (caps.indexOf('sms') >= 0 || caps.indexOf('contacts') >= 0 || caps.indexOf('call') >= 0){
+        lines.push('Windows 11 没有内置短信 / 通讯录 / 通话界面，这几项要装手机厂商的电脑助手，或者在手机上操作。');
+      }
+      if (caps.indexOf('audio_in') >= 0) lines.push('在手机蓝牙设置里打开这台电脑的「媒体音频 / 音频接收」，手机里的声音就能从电脑音箱放出来。');
+      if (hasFile) lines.push('收发文件会弹出 Windows 的「蓝牙文件传送」窗口，在列表里选这台设备；速度慢，大文件建议用数据线或 Wi-Fi。');
+      c.capTxt.textContent = lines.join(' ');
+    }
+    if (c.caps.hidden) c.caps.hidden = false;
   }
 
   function syncSheet(){
-    var s1 = $('#swAutostart'), s2 = $('#swPinned');
+    var s1 = $('#swAutostart'), s2 = $('#swPinned'), s3 = $('#swAutoDefault');
     if (s1) s1.classList.toggle('on', !!S.settings.autostart);
     if (s2) s2.classList.toggle('on', !!S.settings.pinned);
+    if (s3) s3.classList.toggle('on', S.settings.auto_default !== false);
     var ad = S.adapter;
     var el = $('#sheetAdapter');
     if (el) el.textContent = ad && ad.name ? ad.name : '—';
@@ -917,11 +1115,13 @@
       pgH('1', '第一次用') +
       pgLi('打开系铃，点右上角蓝色的「<b>＋ 新设备</b>」：自动搜索附近的蓝牙设备，在旁边点「<b>配对</b>」即可。') +
       pgLi('已经配过的设备都会列出来：耳机、音箱、键盘、鼠标、手柄、打印机……<b>已连接的排最前</b>，其余按上次使用时间排；点它右边的「连接」就行。') +
-      '<div class="pg-tip">连上以后系统一般会自动把声音切到这台设备。如果没切，点音量条右边的「设为默认」。</div>' +
+      pgLi('每张卡片最右边有「<b>⋯</b>」：重新配对、打开 Windows 蓝牙设置、解除配对（删除设备）都在里面。') +
+      '<div class=pg-tip>连上以后，默认会把系统声音切到这台设备（可在设置里关掉）。如果没切，点音量条右边的「设为默认」。</div>' +
 
       pgH('2', '配对新设备') +
       pgLi('把设备开机并进入<b>配对模式</b>：耳机 / 音箱多长按电源键或配对键直到指示灯快闪；键盘 / 鼠标 / 手柄一般长按背面对码键 3 秒，或把开关拨到「配对」档。手机正连着它的话，先在手机上断开。') +
-      pgLi('搜索到的设备会显示名字、地址和<b>信号格</b>，点它右边的「配对」，等几秒到十几秒；配对时设备或系统可能弹出确认窗口，按提示点一下。') +
+      pgLi('<b>刚开机、刚进入配对模式的设备排在列表最前面</b>，并带绿色「<b>刚出现</b>」标签——不用在陌生名字里一个个猜。实在不知道它叫什么，挑刚出现、信号「强」的那台通常就是。') +
+      pgLi('搜索到的设备会显示名字、地址、<b>信号格</b>和强弱标签（强 / 中 / 弱），点它右边的「配对」，等几秒到十几秒；配对时设备或系统可能弹出确认窗口，按提示点一下。') +
       pgLi('需要输入 PIN 码、一直搜不到，或配对键盘 / 鼠标 / 手柄时，点配对页最下面的「<b>用 Windows「添加设备」向导</b>」，在系统向导里完成后再回到系铃。') +
       pgLi('配对成功后设备会加入主界面列表，直接点「连接」就能用。') +
 
@@ -929,27 +1129,45 @@
       pgLi('点「连接」→ 状态变成「正在连接」，几秒后卡片变绿；点「断开」把设备释放出来，手机就能连它了。') +
       pgLi('右上角「<b>全部断开</b>」一次断开所有已连接的设备。') +
       pgLi('键盘、鼠标、手柄、打印机等设备的连接方式一样：点「连接」或「断开」。只有系统认不出任何服务的设备才会标成「<b>仅配对</b>」，那表示电脑这边没法主动发起连接。') +
+      '<div class=pg-tip>个别设备第一次连接时系统会返回「参数错误」（状态没刷新），系铃会自动关掉再开一次重试，不用你手动管。</div>' +
 
-      pgH('4', '音量 · 静音 · 默认输出') +
+      pgH('4', '删除设备 · 重新配对') +
+      pgLi('点卡片右边的「<b>⋯</b>」→「<b>解除配对（删除设备）</b>」：确认后这台设备就从电脑里删掉了，以后要用得重新配对。只影响这台电脑，设备本身没事。') +
+      pgLi('点「<b>重新配对</b>」：先删除旧配对，然后自动跳到「添加新设备」并开始搜索。把设备重新开进配对模式，等它出现后点「配对」即可。换手机、配对信息乱了、或连不上时用它。') +
+      pgLi('如果系统不让删除（提示拒绝），用管理员身份运行一次系铃，或到 Windows 设置 → 蓝牙和其他设备里删除。') +
+
+      pgH('5', '音量 · 声音很轻怎么办') +
       pgLi('已连接、并且系统认出音频输出的设备，卡片下方会出现<b>音量条</b>：拖动滑块调音量，点左边的小喇叭静音 / 取消静音。') +
       pgLi('右边显示「<b>默认</b>」表示它现在是系统默认播放设备；不是的话点「设为默认」切过去。') +
       pgLi('真的在出声时，小喇叭会亮起淡蓝色、百分比变亮；静音时滑块变灰。') +
       pgLi('音量就是 Windows 对这台蓝牙设备的输出音量，多数耳机 / 音箱会通过 AVRCP 同步到机身。') +
+      pgLi('<b>蓝牙音箱 / 耳机声音特别轻</b>：多半是只连上了「免提通道（Hands-Free）」，它是 16 kHz 单声道，音量开到 100 也不响。卡片上出现黄色提示时点「<b>切回立体声</b>」，系铃会拉起 A2DP 立体声并把默认输出切过去，大约 3 秒。') +
+      pgLi('设置里的「<b>连上音频设备自动切默认输出</b>」默认开启：每次连上耳机 / 音箱，自动等立体声通道出现并切为系统默认播放设备。') +
 
-      pgH('5', '信号强度') +
+      pgH('6', '手机 / 平板连上以后能做什么') +
+      pgLi('手机或平板连接后，卡片下方会按它实际支持的服务列出能做的事：') +
+      pgLi('· <b>发文件给它 / 从它接收文件</b>：调起 Windows 的「蓝牙文件传送」，在弹窗里选这台设备；速度慢，大文件建议用数据线或 Wi-Fi。') +
+      pgLi('· <b>蓝牙网络共享</b>：先在手机开启「蓝牙网络共享」，点按钮打开「网络连接」，对「蓝牙网络连接」右键 → 连接，电脑就能借手机上网。') +
+      pgLi('· <b>手机声音送到电脑</b>：手机支持音频输入时，在手机蓝牙设置里打开这台电脑的「媒体音频」，手机的声音就从电脑音箱放出来。') +
+      pgLi('· 短信、通讯录、通话音频：Windows 11 没有内置这些界面，系铃会如实标出「系统不支持」，需要装手机厂商的电脑助手或在手机上操作，不假装能收发。') +
+      '<div class=pg-tip>能力是从系统真实枚举到的蓝牙服务读出来的，不靠猜；有些手机不主动上报服务，这时会显示「没查到公开服务」，可以点「蓝牙与设备设置」去系统里看。</div>' +
+
+      pgH('7', '信号强度') +
       pgLi('卡片状态后面如果有 4 格小柱子和一个负数（例如 <b>-52</b>），那是 <b>Windows 上次发现这台设备时记录的信号强度</b>（dBm）：-50 左右很强，-70 偏弱，低于 -85 容易断。') +
-      '<div class="pg-tip">Windows 不向程序提供经典蓝牙（耳机 / 音箱）<b>已连接时的实时信号强度</b>，所以正在连接的设备常常没有数字；没有显示就是系统没有记录。</div>' +
+      pgLi('配对页里每个设备都会显示信号格和强弱标签（强 / 中 / 弱）；用系统「经典蓝牙扫描」找到的设备可能没有数字，只标「扫描到」。') +
+      '<div class=pg-tip>Windows 不向程序提供经典蓝牙（耳机 / 音箱）<b>已连接时的实时信号强度</b>，所以正在连接的设备常常没有数字；没有显示就是系统没有记录。</div>' +
 
-      pgH('6', '托盘 · 快捷键 · 开机自启') +
+      pgH('8', '托盘 · 快捷键 · 开机自启') +
       pgLi('点右上角「×」只是隐藏面板，程序仍留在右下角托盘里；<b>左键</b>点托盘图标或按 <b>Ctrl+Alt+B</b> 呼出 / 隐藏，<b>右键</b>托盘图标可以刷新或退出。') +
-      pgLi('齿轮（设置）里可以打开「<b>开机自动启动</b>」和「<b>窗口置顶</b>」。') +
+      pgLi('齿轮（设置）里可以打开「<b>开机自动启动</b>」「<b>窗口置顶</b>」和「<b>连上音频设备自动切默认输出</b>」。') +
 
-      pgH('7', '连不上怎么办') +
+      pgH('9', '连不上怎么办') +
       pgLi('设备正连着手机或别的电脑：先在那边断开，再回来点连接。') +
       pgLi('设备没电、关机或不在范围内：开机并靠近一些再试。') +
-      pgLi('换过手机或配对被清掉了：进 Windows 设置把该设备「删除设备」后重新配对一次。') +
+      pgLi('连上了但声音很轻：点卡片上的「切回立体声」，或断开后重新连接。') +
+      pgLi('换过手机或配对被清掉了：点卡片「⋯」→「重新配对」，或进 Windows 设置把该设备「删除设备」后重新配对一次。') +
       pgLi('提示蓝牙服务没运行：在「服务」里启动 Bluetooth Support Service，或重启电脑。') +
-      '<div class="pg-foot">以上说明随版本更新 · 当前版本 v' + esc(S.settings.version || '') + '</div>';
+      '<div class=pg-foot>以上说明随版本更新 · 当前版本 v' + esc(S.settings.version || '') + '</div>';
   }
 
   function disclaimerHtml(){
@@ -1154,13 +1372,15 @@
     return a.replace(/(..)(?=.)/g, '$1:');
   }
 
-  function sigHtml(rssi){
+  function sigHtml(rssi, via){
     rssi = Number(rssi) || 0;
-    if (rssi >= 0) return '';
+    if (rssi >= 0) return via === 'inquiry' ? '<span class="sig-word mid">扫描到</span>' : '';
     var lvl = rssi >= -55 ? 5 : (rssi >= -62 ? 4 : (rssi >= -70 ? 3 : (rssi >= -78 ? 2 : 1)));
     var bars = '';
     for (var i = 0; i < 4; i++) bars += '<i class="' + (i < Math.min(lvl, 4) ? 'on' : '') + '"></i>';
-    return '<span class="sig lv' + lvl + '" title="搜索到的信号 ' + rssi + ' dBm">' + bars + '<b>' + rssi + '</b></span>';
+    var w = rssi >= -60 ? ['强', 'strong'] : (rssi >= -75 ? ['中', 'mid'] : ['弱', 'weak']);
+    return '<span class="sig lv' + lvl + '" title="搜索到的信号 ' + rssi + ' dBm（越接近 0 越强）">' + bars + '<b>' + rssi + '</b></span>' +
+      '<span class="sig-word ' + w[1] + '">' + w[0] + '</span>';
   }
 
   function pairName(id){ return (S.pair.names && S.pair.names[id]) || ''; }
@@ -1180,7 +1400,7 @@
       else stat = '<span>点「开始搜索」查找附近的设备</span>';
       h += '<div class="pair-head"><div class="pair-stat">' + stat + '</div>' +
         '<button class="btn sm' + (scanning ? '' : ' primary') + '" type="button" data-pact="scan">' + (scanning ? '停止' : (P.scanSeen ? '重新搜索' : '开始搜索')) + '</button></div>' +
-        '<div class="pg-tip pair-tip">把设备开机并进入<b>配对模式</b>：耳机 / 音箱多长按电源键或配对键直到指示灯快闪；键盘 / 鼠标多长按背面对码键 3 秒。手机正连着它的话，先在手机上断开。</div>';
+        '<div class="pg-tip pair-tip">把设备开机并进入<b>配对模式</b>：耳机 / 音箱多长按电源键或配对键直到指示灯快闪；键盘 / 鼠标多长按背面对码键 3 秒。手机正连着它的话，先在手机上断开。<br>刚开机进入配对模式的设备会排在最前面并标「<b>刚出现</b>」；信号「强」= 离你近，不确定时别连信号最强的陌生设备。</div>';
 
       if (pairing){
         h += '<div class="p-wait"><span class="spinner"></span><span>正在和「' + esc(pairName(pairing) || '新设备') + '」配对…<br>若设备或系统弹出确认 / PIN 码窗口，请按提示完成。</span></div>';
@@ -1202,10 +1422,11 @@
           var nm = d.name || '';
           var busy = pairing === d.id;
           var dis = !!pairing || !d.can_pair;
-          h += '<div class="prow' + (busy ? ' busy' : '') + '">' +
+          var fresh = !!d.fresh;
+          h += '<div class="prow' + (busy ? ' busy' : '') + (fresh ? ' fresh' : '') + '">' +
             '<div class="p-ic">' + ICON.device + '</div>' +
-            '<div class="p-meta"><div class="p-name' + (nm ? '' : ' unknown') + '">' + esc(nm || '未知设备') + '</div>' +
-              '<div class="p-sub"><span class="p-addr">' + esc(fmtAddr(d.address || d.id)) + '</span>' + sigHtml(d.rssi) + '</div></div>' +
+            '<div class="p-meta"><div class="p-name' + (nm ? '' : ' unknown') + '">' + (fresh ? '<span class="p-fresh">刚出现</span>' : '') + esc(nm || '未知设备') + '</div>' +
+              '<div class="p-sub"><span class="p-addr">' + esc(fmtAddr(d.address || d.id)) + '</span>' + sigHtml(d.rssi, d.via) + '</div></div>' +
             '<button class="p-btn' + (busy ? ' busy' : '') + '" type="button" data-pact="pair" data-id="' + esc(d.id) + '"' + (dis ? ' disabled' : '') + '>' +
               (busy ? '<span class="spinner"></span>配对中' : '配对') + '</button>' +
             '</div>';
@@ -1231,7 +1452,7 @@
   function pairStructSig(){
     var P = S.pair;
     return JSON.stringify([P.ok, P.scanning, P.pairing, P.result, P.scanSeen,
-      (P.devices || []).map(function(d){ return [d.id, d.name, d.rssi, d.can_pair]; })]);
+      (P.devices || []).map(function(d){ return [d.id, d.name, d.rssi, d.can_pair, d.fresh ? 1 : 0, d.via || '']; })]);
   }
 
   function renderPair(force){
@@ -1300,7 +1521,7 @@
 
   function openPair(){
     var a = api();
-    S.pair = { ok: !!a, scanning: !!a, left: 12, total: 12, devices: [], pairing: null, pendId: null, pendAt: 0,
+    S.pair = { ok: !!a, scanning: !!a, left: 20, total: 20, devices: [], pairing: null, pendId: null, pendAt: 0,
                result: null, resName: '', scanSeen: false, names: {} };
     lastPairSig = '';
     openPage('pair');
@@ -1340,9 +1561,111 @@
     }, 45);
   }
 
+  /* ---------------- 卡片「⋯」菜单 ---------------- */
+  var cmDev = null;
+  function openCardMenu(anchor, dev){
+    cmDev = dev;
+    var m = $('#cmenu'); if (!m) return;
+    m.hidden = false;
+    var r = anchor.getBoundingClientRect(), host = $('#app').getBoundingClientRect();
+    var mw = m.offsetWidth || 180, mh = m.offsetHeight || 130;
+    var left = Math.round(Math.min(Math.max(6, r.right - host.left - mw), host.width - mw - 6));
+    var top = Math.round(r.bottom - host.top + 4);
+    if (top + mh > host.height - 6) top = Math.max(6, Math.round(r.top - host.top - mh - 4));
+    m.style.left = left + 'px';
+    m.style.top = top + 'px';
+  }
+  function closeCardMenu(){
+    var m = $('#cmenu'); if (m) m.hidden = true;
+    cmDev = null;
+  }
+  function askUnpair(dev){
+    var a = api(); if (!a) return;
+    openDlg({
+      title: '解除配对「' + dev.name + '」？',
+      desc: '会从这台电脑里<b>删除这台设备</b>，以后要连它得重新配对。<br>只影响本机，不影响设备本身。',
+      ok: '解除配对', cancel: '保留', danger: true,
+      onOk: function(){
+        Promise.resolve(a.unpair(dev.id)).then(function(res){
+          if (res && res.ok) toast('info', '正在解除配对…', '');
+          else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
+          else toast('bad', '没能解除配对', '请稍后再试。');
+        }).catch(function(){});
+      }
+    });
+  }
+  function askRepair(dev){
+    var a = api(); if (!a) return;
+    openDlg({
+      title: '重新配对「' + dev.name + '」？',
+      desc: '先删除当前配对，然后会自动跳到「添加新设备」并开始搜索。<br>请先把设备开机并进入<b>配对模式</b>（指示灯快闪）。',
+      ok: '删除并重新搜索', cancel: '取消',
+      onOk: function(){
+        Promise.resolve(a.repair(dev.id)).then(function(res){
+          if (res && res.ok) toast('info', '正在解除旧配对…', '完成后会自动打开「添加新设备」');
+          else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
+          else toast('bad', '没能重新配对', '请稍后再试。');
+        }).catch(function(){});
+      }
+    });
+  }
+  $('#cmenu').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-cm]') : null;
+    if (!b || !cmDev) return;
+    var dev = cmDev, cmd = b.getAttribute('data-cm');
+    closeCardMenu();
+    var a = api();
+    if (cmd === 'settings'){ if (a) a.open_bluetooth_settings().catch(function(){}); return; }
+    if (cmd === 'unpair') askUnpair(dev);
+    else if (cmd === 'repair') askRepair(dev);
+  });
+  document.addEventListener('click', function(e){
+    var m = $('#cmenu'); if (!m || m.hidden) return;
+    if (m.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('button.kebab')) return;
+    closeCardMenu();
+  });
+
   $('#list').addEventListener('click', function(e){
     var t = e.target;
     if (!t || !t.closest) return;
+    var kb = t.closest('button.kebab');
+    if (kb){
+      if (kb.disabled) return;
+      var ck = kb.closest('.card'); var dk = ck ? findDev(ck.dataset.id) : null;
+      if (dk) openCardMenu(kb, dk);
+      return;
+    }
+    var hb = t.closest('button.hfp-btn');
+    if (hb){
+      if (hb.disabled) return;
+      var ch = hb.closest('.card'); var dh = ch ? findDev(ch.dataset.id) : null;
+      var ah = api(); if (!dh || !ah) return;
+      Promise.resolve(ah.switch_stereo(dh.id)).then(function(res){
+        if (res && res.ok) toast('info', '正在切回立体声…', '把蓝牙通道从免提切到 A2DP 立体声，大约 3 秒');
+        else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
+        else toast('bad', '没能切换', '请稍后再试一次。');
+      }).catch(function(){});
+      return;
+    }
+    var cb = t.closest('button.cap-btn');
+    if (cb){
+      var cap = cb.getAttribute('data-cap'); var ac = api(); if (!ac) return;
+      if (cap === 'send') Promise.resolve(ac.open_file_send()).then(function(r){
+        if (r && r.ok) toast('info', '已打开「蓝牙文件传送」', '选择要发送的文件，再在设备列表里选这台手机。');
+        else toast('bad', '没能打开蓝牙文件传送', '可在开始菜单搜索「蓝牙文件传送」。');
+      }).catch(function(){});
+      else if (cap === 'recv') Promise.resolve(ac.open_file_recv()).then(function(r){
+        if (r && r.ok) toast('info', '正在等待对方发送文件', '在这台手机上选「分享 → 蓝牙」发给电脑。');
+        else toast('bad', '没能打开蓝牙文件接收', '');
+      }).catch(function(){});
+      else if (cap === 'pan') Promise.resolve(ac.open_network_center()).then(function(r){
+        if (r && r.ok) toast('info', '已打开「网络连接」', '先在手机开启「蓝牙网络共享」，这里会出现「蓝牙网络连接」：右键 → 连接。');
+        else toast('bad', '没能打开网络连接', '');
+      }).catch(function(){});
+      else if (cap === 'settings') Promise.resolve(ac.open_bluetooth_settings()).catch(function(){});
+      return;
+    }
     var vbtn = t.closest('button.vbtn');
     if (vbtn){
       var card0 = vbtn.closest('.card'); var dev0 = card0 ? findDev(card0.dataset.id) : null;
@@ -1543,10 +1866,22 @@
     }).catch(function(){});
   });
 
+  $('#swAutoDefault').addEventListener('click', function(){
+    var a = api(); if (!a) return;
+    Promise.resolve(a.toggle_auto_default()).then(function(res){
+      if (res && res.settings) S.settings = Object.assign({}, S.settings, res.settings);
+      render();
+    }).catch(function(){});
+  });
+
   $('#bannerBtn').addEventListener('click', function(){ var a = api(); if (a) a.open_bluetooth_settings().catch(function(){}); });
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape'){
+      var cm = $('#cmenu');
+      if (cm && !cm.hidden){ closeCardMenu(); return; }
+      var dm = $('#dlgMask');
+      if (dm && !dm.hidden){ closeDlg(); return; }
       if (S.page) closePage();
       else closeSheet();
     }
