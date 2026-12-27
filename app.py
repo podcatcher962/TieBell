@@ -29,7 +29,7 @@ import winreg
 
 from version import (
     APP_NAME, APP_ID, VERSION, RELEASE_DATE, REPO_URL, HUB_URL, HUB_TOOL_ID,
-    VERSIONS_URLS, EXT_ALLOW, CHANGELOG, COPYRIGHT, LICENSE, APP_EN, AUTHOR,
+    VERSIONS_URLS, EXT_ALLOW, CHANGELOG, CHANGELOG_EN, COPYRIGHT, LICENSE, APP_EN, AUTHOR,
 )
 
 WIDTH = 420
@@ -235,13 +235,15 @@ HOTKEYS = [
 
 # --------------------------------------------------------------------------- settings
 def load_settings() -> dict:
-    data = {"pinned": False, "auto_default": True}
+    data = {"pinned": False, "auto_default": True, "lang": "zh"}
     try:
         with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
             raw = json.load(f)
         if isinstance(raw, dict):
             data["pinned"] = bool(raw.get("pinned", False))
             data["auto_default"] = bool(raw.get("auto_default", True))
+            if raw.get("lang") in ("zh", "en"):
+                data["lang"] = raw.get("lang")
     except Exception:
         pass
     return data
@@ -460,12 +462,24 @@ class TrayHost(threading.Thread):
         return bool(_shell.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)))
 
     def _show_menu(self):
+        en = False
+        try:
+            en = (ctrl.settings.get("lang") == "en")
+        except Exception:
+            en = False
         menu = _u32.CreatePopupMenu()
-        label = "隐藏面板" if panel_visible() else "显示面板"
-        _u32.AppendMenuW(menu, MF_STRING, 1, label)
-        _u32.AppendMenuW(menu, MF_STRING, 3, "刷新设备列表")
-        _u32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
-        _u32.AppendMenuW(menu, MF_STRING, 2, "退出系铃")
+        if en:
+            label = "Hide panel" if panel_visible() else "Show panel"
+            _u32.AppendMenuW(menu, MF_STRING, 1, label)
+            _u32.AppendMenuW(menu, MF_STRING, 3, "Refresh devices")
+            _u32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
+            _u32.AppendMenuW(menu, MF_STRING, 2, "Quit TieBell")
+        else:
+            label = "隐藏面板" if panel_visible() else "显示面板"
+            _u32.AppendMenuW(menu, MF_STRING, 1, label)
+            _u32.AppendMenuW(menu, MF_STRING, 3, "刷新设备列表")
+            _u32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
+            _u32.AppendMenuW(menu, MF_STRING, 2, "退出系铃")
         pt = wt.POINT()
         _u32.GetCursorPos(ctypes.byref(pt))
         _u32.SetForegroundWindow(self.hwnd)
@@ -743,6 +757,7 @@ class Controller:
         return {
             "pinned": bool(self.settings.get("pinned", False)),
             "auto_default": bool(self.settings.get("auto_default", True)),
+            "lang": self.settings.get("lang", "zh") if self.settings.get("lang") in ("zh", "en") else "zh",
             "autostart": autostart_get(),
             "hotkey": self.hotkey,
             "hotkey_ok": bool(self.hotkey_ok),
@@ -754,6 +769,7 @@ class Controller:
             "repo": REPO_URL,
             "hub": HUB_URL,
             "changelog": [list(x) for x in CHANGELOG],
+            "changelog_en": [list(x) for x in CHANGELOG_EN],
             "audio_ok": bool(self.audio_svc is not None and getattr(self.audio_svc, "ok", False)),
             "signal_ok": bool(bt_aep.AVAILABLE and self.signal_svc is not None and bool(self.signals)),
         }
@@ -1080,6 +1096,14 @@ class Api:
     def toggle_auto_default(self):
         with ctrl.lock:
             ctrl.settings["auto_default"] = not bool(ctrl.settings.get("auto_default", True))
+        save_settings()
+        ctrl.wake()
+        return {"ok": True, "settings": ctrl.settings_info()}
+
+    def set_lang(self, lang):
+        lang = "en" if str(lang).lower().startswith("en") else "zh"
+        with ctrl.lock:
+            ctrl.settings["lang"] = lang
         save_settings()
         ctrl.wake()
         return {"ok": True, "settings": ctrl.settings_info()}

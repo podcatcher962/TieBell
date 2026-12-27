@@ -27,6 +27,14 @@
   svg{display:block;}
   #app{position:relative; width:420px; display:flex; flex-direction:column; overflow:hidden;}
 
+  /* ---------- language switch ---------- */
+  .langseg{position:relative; display:inline-flex; align-items:center; flex:none; height:24px; padding:2px; margin-right:5px; border-radius:8px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.085);}
+  .langseg .knob{position:absolute; top:2px; left:2px; width:32px; height:18px; border-radius:6px; background:rgba(59,130,246,.32); box-shadow:inset 0 0 0 1px rgba(59,130,246,.48); transition:transform .18s ease;}
+  .langseg[data-lang="en"] .knob{transform:translateX(32px);}
+  .langseg button{position:relative; z-index:1; width:32px; height:18px; padding:0; font-size:10.5px; font-weight:700; line-height:18px; text-align:center; color:var(--text3); border-radius:6px; transition:color .15s;}
+  .langseg button.on{color:#EAF3FF;}
+  .langseg button:hover{color:#DCE7F5;}
+
   /* ---------- title bar ---------- */
   .titlebar{height:46px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 16px;}
   .drag{height:100%; flex:1; display:flex; align-items:center; gap:9px; padding-right:10px; overflow:hidden;}
@@ -447,13 +455,18 @@
       <span class="brand-tag">TieBell</span>
     </div>
     <div class="win-actions">
-      <button id="btnPin" class="icon-btn" title="窗口置顶">
+      <div class="langseg" id="langSeg" data-lang="zh" role="group" aria-label="语言 / Language">
+        <span class="knob"></span>
+        <button type="button" data-lang="zh" class="on">中文</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button id="btnPin" class="icon-btn" title="窗口置顶" data-en-title="Always on top">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
       </button>
-      <button id="btnMin" class="icon-btn" title="最小化">
+      <button id="btnMin" class="icon-btn" title="最小化" data-en-title="Minimize">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 12h12"/></svg>
       </button>
-      <button id="btnClose" class="icon-btn" title="隐藏到托盘（Ctrl+Alt+B 可再次呼出）">
+      <button id="btnClose" class="icon-btn" title="隐藏到托盘（Ctrl+Alt+B 可再次呼出）" data-en-title="Hide to tray (Ctrl+Alt+B shows it again)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
       </button>
     </div>
@@ -463,19 +476,19 @@
     <main class="content">
       <section class="hero">
         <div class="hero-text">
-          <div class="hero-title" id="heroTitle">正在读取设备…</div>
-          <div class="hero-sub" id="heroSub">请稍候</div>
+          <div class="hero-title" id="heroTitle" data-en="Reading devices…">正在读取设备…</div>
+          <div class="hero-sub" id="heroSub" data-en="Please wait">请稍候</div>
         </div>
         <div class="hero-acts">
-          <button class="btn-ghost" id="btnDisconnectAll" hidden>全部断开</button>
-          <button class="btn-pair" id="btnPair" type="button" title="搜索并配对新的蓝牙设备" data-pair-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新设备</button>
+          <button class="btn-ghost" id="btnDisconnectAll" hidden data-en="Disconnect all">全部断开</button>
+          <button class="btn-pair" id="btnPair" type="button" title="搜索并配对新的蓝牙设备" data-en-title="Scan and pair a new Bluetooth device" data-pair-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-en="New device">新设备</span></button>
         </div>
       </section>
 
       <section class="banner" id="banner" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.6 17.1A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.2"/><path d="M12 16.6h.01"/></svg>
         <div class="b-txt" id="bannerText"></div>
-        <button id="bannerBtn">打开系统设置</button>
+        <button id="bannerBtn" data-en="Open settings">打开系统设置</button>
       </section>
 
       <section class="list" id="list">
@@ -486,9 +499,9 @@
         <div class="empty-ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/><path d="M4 4l16 16" opacity=".55"/></svg>
         </div>
-        <div class="empty-title" id="emptyTitle">还没有配对的蓝牙设备</div>
-        <div class="empty-desc" id="emptyDesc">点下面按钮搜索附近的耳机或音箱，<br>配对一次，以后就能在这里一键连接。</div>
-        <button class="empty-btn" type="button" data-pair-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>配对新设备</button>
+        <div class="empty-title" id="emptyTitle" data-en="No paired Bluetooth devices yet">还没有配对的蓝牙设备</div>
+        <div class="empty-desc" id="emptyDesc" data-en="Tap the button below to find nearby headphones or speakers,<br>pair once, and connect from here in one click from now on.">点下面按钮搜索附近的耳机或音箱，<br>配对一次，以后就能在这里一键连接。</div>
+        <button class="empty-btn" type="button" data-pair-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-en="Pair a new device">配对新设备</span></button>
       </section>
     </main>
 
@@ -496,7 +509,7 @@
       <div class="hotkey" id="hotkeyHint"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd>B</kbd><span class="hk-label">呼出 / 隐藏</span></div>
       <div class="foot-right">
         <span class="ver">v{{VERSION}}</span>
-        <button id="btnGear" class="icon-btn" title="设置与帮助">
+        <button id="btnGear" class="icon-btn" title="设置与帮助" data-en-title="Settings &amp; help">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
@@ -506,7 +519,7 @@
   <!-- 使用说明 / 免责声明 / 关于与更新：整页覆盖在主界面位置 -->
   <section id="page" hidden>
     <div class="pg-head">
-      <button class="pg-back" id="pgBack" title="返回">
+      <button class="pg-back" id="pgBack" title="返回" data-en-title="Back">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
       </button>
       <div class="pg-title" id="pgTitle"></div>
@@ -517,44 +530,44 @@
   <div class="sheet-mask" id="sheetMask" hidden></div>
   <div class="sheet" id="sheet" hidden>
     <div class="srow">
-      <div><div class="st">开机自动启动</div><div class="sd">开机后静静待在托盘里，随时按快捷键呼出</div></div>
-      <button class="switch" id="swAutostart" title="开机自动启动" aria-label="开机自动启动"></button>
+      <div><div class="st" data-en="Start with Windows">开机自动启动</div><div class="sd" data-en="Stay quietly in the tray; press the hotkey to show it anytime">开机后静静待在托盘里，随时按快捷键呼出</div></div>
+      <button class="switch" id="swAutostart" title="开机自动启动" data-en-title="Start with Windows" aria-label="开机自动启动" data-en-aria="Start with Windows"></button>
     </div>
     <div class="srow">
-      <div><div class="st">窗口置顶</div><div class="sd">面板始终显示在其他窗口上方</div></div>
-      <button class="switch" id="swPinned" title="窗口置顶" aria-label="窗口置顶"></button>
+      <div><div class="st" data-en="Always on top">窗口置顶</div><div class="sd" data-en="Keep this panel above other windows">面板始终显示在其他窗口上方</div></div>
+      <button class="switch" id="swPinned" title="窗口置顶" data-en-title="Always on top" aria-label="窗口置顶" data-en-aria="Always on top"></button>
     </div>
     <div class="srow">
-      <div><div class="st">连上音频设备自动切默认输出</div><div class="sd">连上耳机 / 音箱时，自动切到它的立体声输出</div></div>
-      <button class="switch" id="swAutoDefault" title="连上音频设备自动切默认输出" aria-label="连上音频设备自动切默认输出"></button>
+      <div><div class="st" data-en="Auto-switch default output">连上音频设备自动切默认输出</div><div class="sd" data-en="On connecting headphones or a speaker, switch sound to its stereo output">连上耳机 / 音箱时，自动切到它的立体声输出</div></div>
+      <button class="switch" id="swAutoDefault" title="连上音频设备自动切默认输出" data-en-title="Auto-switch default output" aria-label="连上音频设备自动切默认输出" data-en-aria="Auto-switch default output"></button>
     </div>
     <div class="sheet-nav">
-      <button type="button" data-page="help" title="使用说明">
+      <button type="button" data-page="help" title="使用说明" data-en-title="Help">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
-        <span>使用说明</span>
+        <span data-en="Help">使用说明</span>
       </button>
-      <button type="button" data-page="disclaimer" title="免责声明">
+      <button type="button" data-page="disclaimer" title="免责声明" data-en-title="Disclaimer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.4-3 8.2-7.5 9.5-4.5-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M12 8v4.4"/><path d="M12 15.6h.01"/></svg>
-        <span>免责声明</span>
+        <span data-en="Disclaimer">免责声明</span>
       </button>
-      <button type="button" data-page="about" title="关于与更新">
+      <button type="button" data-page="about" title="关于与更新" data-en-title="About &amp; updates">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.4"/><path d="M12 7.6h.01"/></svg>
-        <span>关于与更新</span>
+        <span data-en="About">关于与更新</span>
       </button>
     </div>
     <div class="info-line">
-      适配器：<b id="sheetAdapter">—</b><br>
-      呼出快捷键：<b id="sheetHotkey">Ctrl+Alt+B</b><br>
-      关闭面板后程序仍在托盘运行
+      <span data-en="Adapter: ">适配器：</span><b id="sheetAdapter">—</b><br>
+      <span data-en="Hotkey: ">呼出快捷键：</span><b id="sheetHotkey">Ctrl+Alt+B</b><br>
+      <span data-en="Closing the panel keeps TieBell running in the tray">关闭面板后程序仍在托盘运行</span>
     </div>
   </div>
 
   <!-- 卡片「⋯」弹出菜单 -->
   <div class="cmenu" id="cmenu" hidden>
-    <button type="button" data-cm="repair" id="cmRepair">重新配对（删除后重搜）</button>
-    <button type="button" data-cm="settings">打开 Windows 蓝牙设置</button>
+    <button type="button" data-cm="repair" id="cmRepair" data-en="Re-pair (remove, then scan)">重新配对（删除后重搜）</button>
+    <button type="button" data-cm="settings" data-en="Open Windows Bluetooth settings">打开 Windows 蓝牙设置</button>
     <div class="sep"></div>
-    <button type="button" class="danger" data-cm="unpair" id="cmUnpair">解除配对（删除设备）</button>
+    <button type="button" class="danger" data-cm="unpair" id="cmUnpair" data-en="Unpair (remove device)">解除配对（删除设备）</button>
   </div>
 
   <!-- 通用确认弹窗 -->
@@ -563,8 +576,8 @@
       <div class="dlg-t" id="dlgT"></div>
       <div class="dlg-d" id="dlgD"></div>
       <div class="dlg-b">
-        <button class="btn" type="button" id="dlgCancel">取消</button>
-        <button class="btn primary" type="button" id="dlgOk">确定</button>
+        <button class="btn" type="button" id="dlgCancel" data-en="Cancel">取消</button>
+        <button class="btn primary" type="button" id="dlgOk" data-en="OK">确定</button>
       </div>
     </div>
   </div>
@@ -609,7 +622,11 @@
     'https://gh-proxy.com/https://github.com/podcatcher962/',
     'https://ghproxy.net/https://github.com/podcatcher962/'
   ];
-  var MIRROR_LABEL = { ghproxy: '镜像 ghproxy', ghnet: '镜像 ghnet', release: 'GitHub 直连' };
+  function mirrorLabel(m){
+    if (m === 'ghproxy') return L('镜像 ghproxy', 'ghproxy mirror');
+    if (m === 'ghnet') return L('镜像 ghnet', 'ghnet mirror');
+    return L('GitHub 直连', 'GitHub direct');
+  }
 
   var $ = function(sel){ return document.querySelector(sel); };
   function api(){ return (window.pywebview && window.pywebview.api) ? window.pywebview.api : null; }
@@ -619,7 +636,61 @@
     });
   }
 
+  /* ---------------- 双语 / bilingual ---------------- */
+  function L(zh, en){ return S.lang === 'en' ? en : zh; }
+  var KIND_EN = {
+    headphones: 'Headphones', speaker: 'Speaker', audio: 'Audio device', mic: 'Microphone',
+    keyboard: 'Keyboard', mouse: 'Mouse', gamepad: 'Gamepad', combo: 'Keyboard & mouse',
+    input: 'Input device', printer: 'Printer / imaging', phone: 'Phone', computer: 'Computer',
+    wearable: 'Wearable', device: 'Bluetooth device'
+  };
+  function kindLabel(d){
+    var k = (d && d.kind) || 'device';
+    if (S.lang === 'en') return KIND_EN[k] || 'Bluetooth device';
+    return (d && d.typeLabel) || '蓝牙设备';
+  }
+  var MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  var staticEls = null;
+  function collectStatic(){
+    staticEls = [];
+    var nl = document.querySelectorAll('[data-en]');
+    for (var i = 0; i < nl.length; i++) staticEls.push({ el: nl[i], zh: nl[i].innerHTML, en: nl[i].getAttribute('data-en'), attr: '' });
+    nl = document.querySelectorAll('[data-en-title]');
+    for (var j = 0; j < nl.length; j++) staticEls.push({ el: nl[j], zh: nl[j].getAttribute('title') || '', en: nl[j].getAttribute('data-en-title'), attr: 'title' });
+    nl = document.querySelectorAll('[data-en-aria]');
+    for (var k = 0; k < nl.length; k++) staticEls.push({ el: nl[k], zh: nl[k].getAttribute('aria-label') || '', en: nl[k].getAttribute('data-en-aria'), attr: 'aria-label' });
+  }
+  function applyStaticLang(){
+    if (!staticEls) collectStatic();
+    var en = S.lang === 'en';
+    for (var i = 0; i < staticEls.length; i++){
+      var it = staticEls[i];
+      if (it.attr){ it.el.setAttribute(it.attr, en ? it.en : it.zh); }
+      else { var v = en ? it.en : it.zh; if (it.el.innerHTML !== v) it.el.innerHTML = v; }
+    }
+    var seg = $('#langSeg');
+    if (seg){
+      seg.setAttribute('data-lang', S.lang);
+      var bs = seg.querySelectorAll('button[data-lang]');
+      for (var j = 0; j < bs.length; j++) bs[j].classList.toggle('on', bs[j].getAttribute('data-lang') === S.lang);
+    }
+    try { document.documentElement.lang = en ? 'en' : 'zh-CN'; } catch(e){}
+  }
+  function setLang(lang){
+    lang = (lang === 'en') ? 'en' : 'zh';
+    S.lang = lang;
+    applyStaticLang();
+    var a = api();
+    if (a && a.set_lang){ Promise.resolve(a.set_lang(lang)).then(function(res){ if (res && res.settings) S.settings = Object.assign({}, S.settings, res.settings); }).catch(function(){}); }
+    lastPairSig = '';
+    render();
+    if (S.page) renderPage();
+    requestAnimationFrame(syncHeight);
+  }
+
   var S = {
+    lang: 'zh',
     loaded: false,
     devices: [],
     adapter: null,
@@ -641,26 +712,30 @@
   function fmtLastUsed(ts){
     var d = new Date(ts * 1000), now = new Date();
     var hm = function(x){ return String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0'); };
-    if (d.toDateString() === now.toDateString()) return '今天 ' + hm(d);
+    if (d.toDateString() === now.toDateString()) return L('今天 ', 'today ') + hm(d);
     var y = new Date(now.getTime()); y.setDate(now.getDate() - 1);
-    if (d.toDateString() === y.toDateString()) return '昨天 ' + hm(d);
+    if (d.toDateString() === y.toDateString()) return L('昨天 ', 'yesterday ') + hm(d);
+    if (S.lang === 'en'){
+      var md = MON_EN[d.getMonth()] + ' ' + d.getDate();
+      return d.getFullYear() === now.getFullYear() ? md : (md + ', ' + d.getFullYear());
+    }
     if (d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日';
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
   }
 
   function failText(e){
     switch (e.key){
-      case 'unreachable': return '设备没有响应：可能已关机、不在附近，或正连着手机。';
-      case 'not_found': return '系统里找不到这台设备，请到 Windows 设置里重新配对一次。';
-      case 'denied': return '系统拒绝了操作，可以尝试用管理员身份运行一次。';
-      case 'service': return '系统蓝牙服务没有运行，请检查 Bluetooth Support Service。';
-      case 'no_service': return '这台设备没有可用的连接服务，请删除配对后重新配对一次，或到 Windows 设置里连接。';
-      case 'unsupported': return '设备或驱动不支持这个操作。';
-      case 'disconnect_failed': return '设备还在连接中，请再试一次。';
-      case 'unpaired': return '已解除配对。';
-      case 'busy': return '设备状态正在变化，请稍等一两秒再试一次。';
-      case 'stereo_failed': return '没能在系统里切回立体声，可以断开后重新连接，或到 Windows 设置里断开再连一次。';
-      default: return e.code ? ('操作失败（错误码 ' + e.code + '）') : '操作失败，请稍后重试。';
+      case 'unreachable': return L('设备没有响应：可能已关机、不在附近，或正连着手机。', 'The device did not respond: it may be off, out of range, or still connected to your phone.');
+      case 'not_found': return L('系统里找不到这台设备，请到 Windows 设置里重新配对一次。', 'Windows does not know this device — pair it again in Windows Settings.');
+      case 'denied': return L('系统拒绝了操作，可以尝试用管理员身份运行一次。', 'Windows refused the operation. Try running TieBell as administrator once.');
+      case 'service': return L('系统蓝牙服务没有运行，请检查 Bluetooth Support Service。', 'The Bluetooth service is not running — check Bluetooth Support Service.');
+      case 'no_service': return L('这台设备没有可用的连接服务，请删除配对后重新配对一次，或到 Windows 设置里连接。', 'This device exposes no usable connection service. Unpair and re-pair it, or connect from Windows Settings.');
+      case 'unsupported': return L('设备或驱动不支持这个操作。', 'The device or driver does not support this operation.');
+      case 'disconnect_failed': return L('设备还在连接中，请再试一次。', 'The device is still connected — please try again.');
+      case 'unpaired': return L('已解除配对。', 'Device unpaired.');
+      case 'busy': return L('设备状态正在变化，请稍等一两秒再试一次。', 'The device state is changing — wait a second and try again.');
+      case 'stereo_failed': return L('没能在系统里切回立体声，可以断开后重新连接，或到 Windows 设置里断开再连一次。', 'Could not switch back to stereo. Disconnect and reconnect, or do it once from Windows Settings.');
+      default: return e.code ? L('操作失败（错误码 ' + e.code + '）', 'Operation failed (error ' + e.code + ')') : L('操作失败，请稍后重试。', 'Operation failed — please try again later.');
     }
   }
 
@@ -688,29 +763,29 @@
   function handleEvent(e){
     if (!e || e.type !== 'result') return;
     if (e.op === 'connect'){
-      if (e.ok) toast('ok', '已连接 ' + e.name, e.auto_default ? '已自动切为系统默认播放设备' : '');
-      else toast('bad', '连不上 ' + e.name, failText(e));
+      if (e.ok) toast('ok', L('已连接 ' + e.name, 'Connected: ' + e.name), e.auto_default ? L('已自动切为系统默认播放设备', 'Set as the system default playback device') : '');
+      else toast('bad', L('连不上 ' + e.name, 'Could not connect ' + e.name), failText(e));
     } else if (e.op === 'disconnect'){
-      if (e.ok) toast('ok', '已断开 ' + e.name, '设备已释放，手机可以连了');
-      else toast('bad', '断开 ' + e.name + ' 失败', failText(e));
+      if (e.ok) toast('ok', L('已断开 ' + e.name, 'Disconnected: ' + e.name), L('设备已释放，手机可以连了', 'The device is released — your phone can connect now'));
+      else toast('bad', L('断开 ' + e.name + ' 失败', 'Could not disconnect ' + e.name), failText(e));
     } else if (e.op === 'disconnect_all'){
-      if (e.ok) toast('ok', '已断开全部设备', '设备已释放，手机可以连了');
-      else toast('bad', '有设备没能断开', ((e.failed || []).join('、') || '未知设备') + ' 仍处于连接状态，请再试一次。');
+      if (e.ok) toast('ok', L('已断开全部设备', 'All devices disconnected'), L('设备已释放，手机可以连了', 'The devices are released — your phone can connect now'));
+      else toast('bad', L('有设备没能断开', 'Some devices did not disconnect'), L(((e.failed || []).join('、') || '未知设备') + ' 仍处于连接状态，请再试一次。', ((e.failed || []).join(', ') || 'Unknown device') + ' is still connected — please try again.'));
     } else if (e.op === 'unpair'){
-      if (e.ok) toast('ok', '已删除「' + e.name + '」', '已从电脑解除配对，想再用需要重新配对');
-      else toast('bad', '没能删除「' + e.name + '」', e.key === 'denied' ? '系统拒绝了：请用管理员身份运行系铃，或到 Windows 设置里删除。' : failText(e));
+      if (e.ok) toast('ok', L('已删除「' + e.name + '」', 'Removed "' + e.name + '"'), L('已从电脑解除配对，想再用需要重新配对', 'Unpaired from this PC — pair it again to use it'));
+      else toast('bad', L('没能删除「' + e.name + '」', 'Could not remove "' + e.name + '"'), e.key === 'denied' ? L('系统拒绝了：请用管理员身份运行系铃，或到 Windows 设置里删除。', 'Windows refused: run TieBell as administrator, or remove it in Windows Settings.') : failText(e));
       setTimeout(resync, 350);
     } else if (e.op === 'repair'){
       if (e.ok){
-        toast('info', '已删除「' + e.name + '」', '让它进入配对模式，正在重新搜索…');
+        toast('info', L('已删除「' + e.name + '」', 'Removed "' + e.name + '"'), L('让它进入配对模式，正在重新搜索…', 'Put it in pairing mode — scanning again…'));
         setTimeout(function(){ resync(); openPair(); }, 420);
       } else {
-        toast('bad', '没能重新配对「' + e.name + '」', e.key === 'denied' ? '系统拒绝了删除设备：请用管理员身份运行系铃，或到 Windows 设置里删除后重新添加。' : failText(e));
+        toast('bad', L('没能重新配对「' + e.name + '」', 'Could not re-pair "' + e.name + '"'), e.key === 'denied' ? L('系统拒绝了删除设备：请用管理员身份运行系铃，或到 Windows 设置里删除后重新添加。', 'Windows refused to remove it: run TieBell as administrator, or remove and re-add it in Windows Settings.') : failText(e));
       }
       setTimeout(resync, 350);
     } else if (e.op === 'stereo'){
-      if (e.ok) toast('ok', '已切回立体声', e.ep ? ('默认输出：' + e.ep) : 'A2DP 立体声通道已拉起，声音会明显变响');
-      else toast('bad', '没能切回立体声', failText(e));
+      if (e.ok) toast('ok', L('已切回立体声', 'Switched back to stereo'), e.ep ? L('默认输出：' + e.ep, 'Default output: ' + e.ep) : L('A2DP 立体声通道已拉起，声音会明显变响', 'A2DP stereo is active — sound will be much louder'));
+      else toast('bad', L('没能切回立体声', 'Could not switch to stereo'), failText(e));
     }
   }
 
@@ -720,9 +795,9 @@
     $('#dlgT').textContent = opt.title || '';
     $('#dlgD').innerHTML = opt.desc || '';
     var ok = $('#dlgOk'), cancel = $('#dlgCancel');
-    ok.textContent = opt.ok || '确定';
+    ok.textContent = opt.ok || L('确定', 'OK');
     ok.className = 'btn ' + (opt.danger ? 'danger' : 'primary');
-    cancel.textContent = opt.cancel || '取消';
+    cancel.textContent = opt.cancel || L('取消', 'Cancel');
     dlgCb = opt.onOk || null;
     $('#dlgMask').hidden = false;
   }
@@ -755,7 +830,11 @@
     if (p.devices) S.devices = p.devices;
     if (p.adapter) S.adapter = p.adapter;
     S.pending = p.pending || null;
-    if (p.settings) S.settings = Object.assign({}, S.settings, p.settings);
+    if (p.settings){
+      S.settings = Object.assign({}, S.settings, p.settings);
+      if (p.settings.lang === 'en' || p.settings.lang === 'zh') S.lang = p.settings.lang;
+    }
+    applyStaticLang();
     S.loaded = true;
     evs.forEach(function(e){ if (e.seq > lastSeq) lastSeq = e.seq; handleEvent(e); });
     render();
@@ -766,8 +845,8 @@
     if (!ad || ad.ok){ b.hidden = true; return; }
     b.hidden = false;
     $('#bannerText').textContent = ad.reason === 'service_stopped'
-      ? '系统蓝牙服务没有运行，请先在「服务」里启动 Bluetooth Support Service。'
-      : '没有检测到蓝牙适配器，请检查适配器是否插好、蓝牙开关是否打开。';
+      ? L('系统蓝牙服务没有运行，请先在「服务」里启动 Bluetooth Support Service。', 'The Bluetooth service is not running — start Bluetooth Support Service in Services first.')
+      : L('没有检测到蓝牙适配器，请检查适配器是否插好、蓝牙开关是否打开。', 'No Bluetooth adapter detected — check that it is plugged in and the Bluetooth switch is on.');
   }
 
   function render(){
@@ -783,19 +862,19 @@
     if (!S.loaded){
       // 首屏加载中，保持静态占位
     } else if (!ad.ok){
-      $('#heroTitle').textContent = '蓝牙不可用';
-      $('#heroSub').textContent = ad.reason === 'service_stopped' ? '系统蓝牙服务没有运行' : '没有检测到蓝牙适配器';
+      $('#heroTitle').textContent = L('蓝牙不可用', 'Bluetooth unavailable');
+      $('#heroSub').textContent = ad.reason === 'service_stopped' ? L('系统蓝牙服务没有运行', 'The Bluetooth service is not running') : L('没有检测到蓝牙适配器', 'No Bluetooth adapter detected');
     } else if (n > 0){
-      $('#heroTitle').textContent = '已连接 ' + n + ' 台';
-      var who = n === 1 ? conn[0].name : (n + ' 台设备');
-      var sub = who + ' 正在使用 · 断开可让给手机';
+      $('#heroTitle').textContent = L('已连接 ' + n + ' 台', n + ' connected');
+      var who = n === 1 ? conn[0].name : L(n + ' 台设备', n + ' devices');
+      var sub = who + L(' 正在使用 · 断开可让给手机', ' in use · disconnect to hand over to your phone');
       if (n === 1 && conn[0].audio && !conn[0].audio.mute && conn[0].audio.peak > 0.02){
-        sub = who + ' 正在播放 · 断开可让给手机';
+        sub = who + L(' 正在播放 · 断开可让给手机', ' playing · disconnect to hand over to your phone');
       }
       $('#heroSub').textContent = sub;
     } else {
-      $('#heroTitle').textContent = '没有设备连接';
-      $('#heroSub').textContent = '点一下「连接」就行，不用再进系统设置';
+      $('#heroTitle').textContent = L('没有设备连接', 'No device connected');
+      $('#heroSub').textContent = L('点一下「连接」就行，不用再进系统设置', 'Just tap "Connect" — no need to dig through Windows Settings');
     }
 
     var dAll = $('#btnDisconnectAll');
@@ -817,11 +896,11 @@
     var hk = $('#hotkeyHint');
     if (!S.settings.hotkey_ok){
       hk.classList.add('warn');
-      hk.innerHTML = '<span class="hk-label">快捷键被其它程序占用，可从托盘图标打开</span>';
+      hk.innerHTML = '<span class="hk-label">' + L('快捷键被其它程序占用，可从托盘图标打开', 'Hotkey is taken by another app — open from the tray icon') + '</span>';
     } else {
       hk.classList.remove('warn');
       var parts = String(S.settings.hotkey || 'Ctrl+Alt+B').split('+');
-      hk.innerHTML = parts.map(function(x){ return '<kbd>' + esc(x) + '</kbd>'; }).join('<span>+</span>') + '<span class="hk-label">呼出 / 隐藏</span>';
+      hk.innerHTML = parts.map(function(x){ return '<kbd>' + esc(x) + '</kbd>'; }).join('<span>+</span>') + '<span class="hk-label">' + L('呼出 / 隐藏', 'Show / hide') + '</span>';
     }
     if (initialized) {
       var verEl = document.querySelector('.ver');
@@ -870,17 +949,17 @@
         '<div class="meta"><div class="name"></div><div class="sub"><span class="dot"></span><span class="s-main"></span><span class="s-rest"></span>' +
           '<span class="sig" hidden><i></i><i></i><i></i><i></i><b></b></span></div></div>' +
         '<div class="act-slot"></div>' +
-        '<button class="kebab" type="button" data-act="menu" title="更多操作（重新配对 / 解除配对）" aria-label="更多操作">' + ICON.more + '</button>' +
+        '<button class="kebab" type="button" data-act="menu" title="' + esc(L('更多操作（重新配对 / 解除配对）', 'More actions (re-pair / unpair)')) + '" aria-label="' + esc(L('更多操作', 'More actions')) + '">' + ICON.more + '</button>' +
       '</div>' +
       '<div class="vol" hidden>' +
-        '<button class="vbtn" type="button" data-act="mute" title="静音"></button>' +
-        '<input class="vrange" type="range" min="0" max="100" step="1" aria-label="音量">' +
+        '<button class="vbtn" type="button" data-act="mute" title="' + esc(L('静音', 'Mute')) + '"></button>' +
+        '<input class="vrange" type="range" min="0" max="100" step="1" aria-label="' + esc(L('音量', 'Volume')) + '">' +
         '<span class="vpct">0%</span>' +
-        '<button class="vdef" type="button" data-act="default">设为默认</button>' +
+        '<button class="vdef" type="button" data-act="default">' + esc(L('设为默认', 'Set default')) + '</button>' +
       '</div>' +
       '<div class="hfp" hidden>' +
-        '<div class="hfp-txt"><b>当前走的是免提通道</b>（16 kHz 单声道），所以声音又轻又闷</div>' +
-        '<button class="hfp-btn" type="button">切回立体声</button>' +
+        '<div class="hfp-txt"></div>' +
+        '<button class="hfp-btn" type="button">' + esc(L('切回立体声', 'Switch to stereo')) + '</button>' +
       '</div>' +
       '<div class="caps" hidden>' +
         '<div class="caps-t"></div>' +
@@ -904,6 +983,7 @@
       vpct: el.querySelector('.vpct'),
       vdef: el.querySelector('.vdef'),
       hfp: el.querySelector('.hfp'),
+      hfpTxt: el.querySelector('.hfp-txt'),
       hfpBtn: el.querySelector('.hfp-btn'),
       caps: el.querySelector('.caps'),
       capsT: el.querySelector('.caps-t'),
@@ -935,16 +1015,16 @@
 
     var main, rest;
     if (isPending){
-      if (p.op === 'connect'){ main = '正在连接'; rest = '…'; }
-      else if (p.op === 'unpair' || p.op === 'repair'){ main = '正在解除配对'; rest = '…'; }
-      else if (p.op === 'stereo'){ main = '正在切回立体声'; rest = '…'; }
-      else { main = '正在断开'; rest = '…'; }
+      if (p.op === 'connect'){ main = L('正在连接', 'Connecting'); rest = '…'; }
+      else if (p.op === 'unpair' || p.op === 'repair'){ main = L('正在解除配对', 'Unpairing'); rest = '…'; }
+      else if (p.op === 'stereo'){ main = L('正在切回立体声', 'Switching to stereo'); rest = '…'; }
+      else { main = L('正在断开', 'Disconnecting'); rest = '…'; }
     } else if (d.connected){
-      main = '已连接'; rest = '· ' + (d.typeLabel || '蓝牙设备');
+      main = L('已连接', 'Connected'); rest = '· ' + kindLabel(d);
     } else if (!d.connectable){
-      main = '仅配对'; rest = '· 无法从电脑连接';
+      main = L('仅配对', 'Paired only'); rest = L('· 无法从电脑连接', '· cannot connect from PC');
     } else {
-      main = '未连接'; rest = d.lastUsed ? ('· 上次 ' + fmtLastUsed(d.lastUsed)) : '· 尚未使用';
+      main = L('未连接', 'Not connected'); rest = d.lastUsed ? (L('· 上次 ', '· last ') + fmtLastUsed(d.lastUsed)) : L('· 尚未使用', '· never used');
     }
     if (c.sMain.textContent !== main) c.sMain.textContent = main;
     if (c.sRest.textContent !== rest) c.sRest.textContent = rest;
@@ -959,7 +1039,7 @@
         c.sigBars[bi].classList.toggle('on', bi < Math.min(lvl, 4));
       }
       c.sigText.textContent = String(rssi);
-      c.sig.title = '信号 ' + rssi + ' dBm（Windows 上次发现该设备时记录；已连接的经典蓝牙没有实时信号值）';
+      c.sig.title = L('信号 ' + rssi + ' dBm（Windows 上次发现该设备时记录；已连接的经典蓝牙没有实时信号值）', 'Signal ' + rssi + ' dBm (recorded by Windows when it last discovered the device; connected classic Bluetooth has no live value)');
     } else {
       c.sig.hidden = true;
     }
@@ -971,26 +1051,31 @@
     else if (d.connectable) key = 'connect';
     else key = 'none';
 
-    if (c.actionKey !== key){
-      c.actionKey = key;
+    var akey = S.lang + '|' + key;
+    if (c.actionKey !== akey){
+      c.actionKey = akey;
       if (key === 'none'){
-        c.slot.innerHTML = '<span class="tag">仅配对</span>';
+        c.slot.innerHTML = '<span class="tag">' + esc(L('仅配对', 'Paired')) + '</span>';
       } else if (key === 'connect'){
-        c.slot.innerHTML = '<button class="act connect" data-act="connect" type="button">连接</button>';
+        c.slot.innerHTML = '<button class="act connect" data-act="connect" type="button">' + esc(L('连接', 'Connect')) + '</button>';
       } else if (key === 'disconnect'){
-        c.slot.innerHTML = '<button class="act disconnect" data-act="disconnect" type="button">断开</button>';
+        c.slot.innerHTML = '<button class="act disconnect" data-act="disconnect" type="button">' + esc(L('断开', 'Disconnect')) + '</button>';
       } else if (key === 'busy:connect'){
-        c.slot.innerHTML = '<span class="act busy connect"><span class="spinner"></span>连接中</span>';
+        c.slot.innerHTML = '<span class="act busy connect"><span class="spinner"></span>' + esc(L('连接中', 'Connecting')) + '</span>';
       } else if (key === 'busy:disconnect'){
-        c.slot.innerHTML = '<span class="act busy disconnect"><span class="spinner"></span>断开中</span>';
+        c.slot.innerHTML = '<span class="act busy disconnect"><span class="spinner"></span>' + esc(L('断开中', 'Disconnecting')) + '</span>';
       } else {
-        c.slot.innerHTML = '<span class="act busy"><span class="spinner"></span>处理中</span>';
+        c.slot.innerHTML = '<span class="act busy"><span class="spinner"></span>' + esc(L('处理中', 'Working')) + '</span>';
       }
     }
     var btn = c.slot.querySelector('button.act');
     if (btn) btn.disabled = !!S.pending;
     var kbBtn = c.el.querySelector('button.kebab');
-    if (kbBtn) kbBtn.disabled = !!S.pending;
+    if (kbBtn){
+      kbBtn.disabled = !!S.pending;
+      var kbT = L('更多操作（重新配对 / 解除配对）', 'More actions (re-pair / unpair)');
+      if (kbBtn.title !== kbT){ kbBtn.title = kbT; kbBtn.setAttribute('aria-label', L('更多操作', 'More actions')); }
+    }
 
     /* 音量条：仅已连接且系统里有对应音频输出的设备显示 */
     var a = d.connected ? d.audio : null;
@@ -1003,6 +1088,14 @@
     if (c.volBox.hidden) c.volBox.hidden = false;
     var showHfp = !!a.hfp;
     if (c.hfp.hidden !== !showHfp) c.hfp.hidden = !showHfp;
+    if (showHfp){
+      var hfpKey = S.lang + '|hfp';
+      if (c.hfpKey !== hfpKey){
+        c.hfpKey = hfpKey;
+        c.hfpTxt.innerHTML = L('<b>当前走的是免提通道</b>（16 kHz 单声道），所以声音又轻又闷', '<b>Using the Hands-Free channel</b> (16 kHz mono), so sound is quiet and muffled');
+        c.hfpBtn.textContent = L('切回立体声', 'Switch to stereo');
+      }
+    }
     if (c.hfpBtn.disabled !== !!S.pending) c.hfpBtn.disabled = !!S.pending;
     var vol = Math.max(0, Math.min(100, Math.round(effVolume({ audio: a }))));
     var muted = d.connected ? effMute({ audio: a }) : !!a.mute;
@@ -1022,20 +1115,26 @@
     }
     c.vbtn.classList.toggle('muted', muted);
     c.vbtn.classList.toggle('playing', playing);
-    c.vbtn.title = muted ? '取消静音' : '静音';
+    c.vbtn.title = muted ? L('取消静音', 'Unmute') : L('静音', 'Mute');
 
     if (a.default){
-      if (c.vdef.textContent !== '默认'){ c.vdef.textContent = '默认'; c.vdef.classList.add('on'); }
-      c.vdef.title = '当前系统默认播放设备';
+      var defT1 = L('默认', 'Default');
+      if (c.vdef.textContent !== defT1){ c.vdef.textContent = defT1; c.vdef.classList.add('on'); }
+      c.vdef.title = L('当前系统默认播放设备', 'Current system default playback device');
     } else {
-      if (c.vdef.textContent !== '设为默认'){ c.vdef.textContent = '设为默认'; c.vdef.classList.remove('on'); }
-      c.vdef.title = '把系统默认播放设备切到它';
+      var defT2 = L('设为默认', 'Set default');
+      if (c.vdef.textContent !== defT2){ c.vdef.textContent = defT2; c.vdef.classList.remove('on'); }
+      c.vdef.title = L('把系统默认播放设备切到它', 'Make this the system default playback device');
     }
     renderCaps(c, d);
   }
 
   /* 手机 / 平板连上以后能做什么：按系统真实枚举到的蓝牙服务显示 */
-  var CAP_LABEL = { file: '互传文件', pan: '网络共享上网', contacts: '同步通讯录', sms: '短信 / 通知', audio_in: '手机声音送到电脑', call: '通话音频' };
+  var CAP_LABEL = {
+    file: ['互传文件', 'File transfer'], pan: ['网络共享上网', 'Network sharing'],
+    contacts: ['同步通讯录', 'Contacts sync'], sms: ['短信 / 通知', 'SMS / notifications'],
+    audio_in: ['手机声音送到电脑', 'Phone audio to PC'], call: ['通话音频', 'Call audio']
+  };
   function renderCaps(c, d){
     var kind = d.kind || 'device';
     var want = !!d.connected && (kind === 'phone' || kind === 'computer');
@@ -1044,31 +1143,31 @@
       return;
     }
     var caps = d.caps || [];
-    var key = kind + '|' + caps.join(',');
+    var key = S.lang + '|' + kind + '|' + caps.join(',');
     if (c.capsKey !== key){
       c.capsKey = key;
       var isTab = kind === 'computer';
-      c.capsT.innerHTML = '<b>' + (isTab ? '平板 / 电脑' : '手机') + '</b>已连接 · 用这台电脑还能做什么';
+      c.capsT.innerHTML = '<b>' + esc(isTab ? L('平板 / 电脑', 'Tablet / PC') : L('手机', 'Phone')) + '</b>' + esc(L('已连接 · 用这台电脑还能做什么', ' connected · what else you can do with this PC'));
       var hasFile = caps.indexOf('file') >= 0, hasPan = caps.indexOf('pan') >= 0;
       var btns = '';
       if (hasFile){
-        btns += '<button class="cap-btn" type="button" data-cap="send">发文件给它</button>' +
-                '<button class="cap-btn" type="button" data-cap="recv">从它接收文件</button>';
+        btns += '<button class="cap-btn" type="button" data-cap="send">' + esc(L('发文件给它', 'Send a file')) + '</button>' +
+                '<button class="cap-btn" type="button" data-cap="recv">' + esc(L('从它接收文件', 'Receive a file')) + '</button>';
       }
-      if (hasPan) btns += '<button class="cap-btn" type="button" data-cap="pan">蓝牙网络共享</button>';
-      btns += '<button class="cap-btn" type="button" data-cap="settings">蓝牙与设备设置</button>';
+      if (hasPan) btns += '<button class="cap-btn" type="button" data-cap="pan">' + esc(L('蓝牙网络共享', 'Bluetooth tethering')) + '</button>';
+      btns += '<button class="cap-btn" type="button" data-cap="settings">' + esc(L('蓝牙与设备设置', 'Bluetooth & devices')) + '</button>';
       c.capsB.innerHTML = btns;
       var lines = [];
       if (caps.length){
-        lines.push('它支持：' + caps.map(function(k){ return CAP_LABEL[k] || k; }).join('、') + '。');
+        lines.push(L('它支持：', 'It advertises: ') + caps.map(function(k){ return CAP_LABEL[k] ? L(CAP_LABEL[k][0], CAP_LABEL[k][1]) : k; }).join(L('、', ', ')) + L('。', '.'));
       } else {
-        lines.push('没有查到它公开的蓝牙服务（不少手机不主动上报），可以到「蓝牙与设备设置」里查看它具体有哪些服务。');
+        lines.push(L('没有查到它公开的蓝牙服务（不少手机不主动上报），可以到「蓝牙与设备设置」里查看它具体有哪些服务。', 'No public Bluetooth services were reported (many phones do not advertise them). Open "Bluetooth & devices" to see what it actually exposes.'));
       }
       if (caps.indexOf('sms') >= 0 || caps.indexOf('contacts') >= 0 || caps.indexOf('call') >= 0){
-        lines.push('Windows 11 没有内置短信 / 通讯录 / 通话界面，这几项要装手机厂商的电脑助手，或者在手机上操作。');
+        lines.push(L('Windows 11 没有内置短信 / 通讯录 / 通话界面，这几项要装手机厂商的电脑助手，或者在手机上操作。', 'Windows 11 has no built-in SMS / contacts / call UI — these need the phone maker\'s PC app, or use the phone directly.'));
       }
-      if (caps.indexOf('audio_in') >= 0) lines.push('在手机蓝牙设置里打开这台电脑的「媒体音频 / 音频接收」，手机里的声音就能从电脑音箱放出来。');
-      if (hasFile) lines.push('收发文件会弹出 Windows 的「蓝牙文件传送」窗口，在列表里选这台设备；速度慢，大文件建议用数据线或 Wi-Fi。');
+      if (caps.indexOf('audio_in') >= 0) lines.push(L('在手机蓝牙设置里打开这台电脑的「媒体音频 / 音频接收」，手机里的声音就能从电脑音箱放出来。', 'Enable "Media audio" for this PC in the phone\'s Bluetooth settings and the phone\'s sound will come out of the PC speakers.'));
+      if (hasFile) lines.push(L('收发文件会弹出 Windows 的「蓝牙文件传送」窗口，在列表里选这台设备；速度慢，大文件建议用数据线或 Wi-Fi。', 'File transfers open the Windows "Bluetooth File Transfer" window — pick this device in the list. It is slow; for big files use a cable or Wi-Fi.'));
       c.capTxt.textContent = lines.join(' ');
     }
     if (c.caps.hidden) c.caps.hidden = false;
@@ -1083,7 +1182,7 @@
     var el = $('#sheetAdapter');
     if (el) el.textContent = ad && ad.name ? ad.name : '—';
     var hk = $('#sheetHotkey');
-    if (hk) hk.textContent = S.settings.hotkey_ok ? (S.settings.hotkey || 'Ctrl+Alt+B') : '未生效（被占用）';
+    if (hk) hk.textContent = S.settings.hotkey_ok ? (S.settings.hotkey || 'Ctrl+Alt+B') : L('未生效（被占用）', 'not active (in use)');
   }
 
   function syncHeight(){
@@ -1159,6 +1258,7 @@
 
       pgH('8', '托盘 · 快捷键 · 开机自启') +
       pgLi('点右上角「×」只是隐藏面板，程序仍留在右下角托盘里；<b>左键</b>点托盘图标或按 <b>Ctrl+Alt+B</b> 呼出 / 隐藏，<b>右键</b>托盘图标可以刷新或退出。') +
+      pgLi('顶部「<b>中文 / EN</b>」切换整个界面的语言，选择会记住。') +
       pgLi('齿轮（设置）里可以打开「<b>开机自动启动</b>」「<b>窗口置顶</b>」和「<b>连上音频设备自动切默认输出</b>」。') +
 
       pgH('9', '连不上怎么办') +
@@ -1214,16 +1314,127 @@
       '<div class="pg-foot">' + esc(st.copyright || '') + ' · ' + esc(st.license || 'MIT') + ' License<br>本软件按原样提供，详见「免责声明」</div>';
   }
 
-  var PAGE_TITLE = { help: '使用说明', disclaimer: '免责声明', about: '关于与更新', pair: '配对新设备' };
+  function helpEn(){
+    return '' +
+      pgH('1', 'Getting started') +
+      pgLi('Open TieBell and click the blue <b>+ New device</b> button at the top right: it scans for nearby Bluetooth devices — click <b>Pair</b> next to yours.') +
+      pgLi('All paired devices are listed: headphones, speakers, keyboards, mice, gamepads, printers… <b>Connected ones come first</b>, the rest by last used; just click <b>Connect</b> on the right.') +
+      pgLi('Every card has a <b>⋯</b> button on the far right: re-pair, open Windows Bluetooth settings and unpair (remove device) live there.') +
+      '<div class=pg-tip>After connecting, system sound is switched to this device by default (turn it off in Settings). If not, click <b>Set default</b> next to the volume bar.</div>' +
+
+      pgH('2', 'Pairing a new device') +
+      pgLi('Power the device on and put it in <b>pairing mode</b>: headphones / speakers — long-press the power or pairing button until the LED flashes quickly; keyboards / mice / gamepads — usually long-press the pairing button underneath for 3 seconds, or flip the switch to Pair. If a phone is connected to it, disconnect there first.') +
+      pgLi('<b>Devices that just powered on and entered pairing mode are pinned at the top</b> with a green <b>Just appeared</b> tag — no guessing among unfamiliar names. If you do not know its name, the one tagged Just appeared with a <b>Strong</b> signal is usually it.') +
+      pgLi('Found devices show name, address, <b>signal bars</b> and a strong / medium / weak tag. Click <b>Pair</b> and wait a few seconds up to a dozen; the device or Windows may show a confirmation box — accept it.') +
+      pgLi('If a PIN is required, nothing appears, or you pair a keyboard / mouse / gamepad, click <b>Use the Windows "Add a device" wizard</b> at the bottom of the pairing page, finish there, then come back to TieBell.') +
+      pgLi('When pairing succeeds the device joins the main list — click <b>Connect</b> and it is ready.') +
+
+      pgH('3', 'Connecting and disconnecting') +
+      pgLi('Click <b>Connect</b> → status turns into Connecting, the card turns green in a few seconds; click <b>Disconnect</b> to release the device so your phone can connect.') +
+      pgLi('<b>Disconnect all</b> at the top right disconnects every connected device at once.') +
+      pgLi('Keyboards, mice, gamepads, printers connect the same way. Only devices that expose no known service are marked <b>Paired only</b> — the PC cannot initiate a connection for them.') +
+      '<div class=pg-tip>Some devices return "invalid parameter" on the first connect (stale state); TieBell turns the service off and on once and retries automatically.</div>' +
+
+      pgH('4', 'Removing devices · Re-pairing') +
+      pgLi('Click <b>⋯</b> on the card → <b>Unpair (remove device)</b>: after you confirm, the pairing is removed from this PC and you will need to pair again to use it. It only affects this PC — the device itself is untouched.') +
+      pgLi('Click <b>Re-pair</b>: the old pairing is removed, then TieBell jumps to New device and starts scanning. Put the device back in pairing mode and click Pair when it shows up. Handy after changing phones, when pairing data got messy, or when it will not connect.') +
+      pgLi('If Windows refuses (denied), run TieBell once as administrator, or remove the device in Windows Settings → Bluetooth &amp; devices.') +
+
+      pgH('5', 'Volume · Sound too quiet?') +
+      pgLi('For a connected device that Windows recognizes as an audio output, a <b>volume bar</b> appears under the card: drag the slider to change volume, click the speaker icon to mute / unmute.') +
+      pgLi('<b>Default</b> on the right means it is the current system playback device; if not, click <b>Set default</b>.') +
+      pgLi('While sound is really playing, the speaker icon glows light blue and the percentage brightens; when muted the slider turns grey.') +
+      pgLi('This is the Windows output volume for this Bluetooth device; most headphones / speakers mirror it to their own volume via AVRCP.') +
+      pgLi('<b>Bluetooth speakers / headphones very quiet?</b> Usually only the Hands-Free channel got attached — 16 kHz mono, quiet even at volume 100. When the amber notice appears on the card, click <b>Switch to stereo</b>: TieBell brings up A2DP stereo and makes it the default output in about 3 seconds.') +
+      pgLi('<b>Auto-switch default output</b> in Settings is on by default: every time headphones or a speaker connects, TieBell waits for the stereo endpoint and makes it the system default playback device.') +
+
+      pgH('6', 'What you can do with a connected phone / tablet') +
+      pgLi('When a phone or tablet is connected, the card lists what it can actually do, based on the Bluetooth services the device exposes:') +
+      pgLi('· <b>Send a file / Receive a file</b>: opens Windows <b>Bluetooth File Transfer</b> — pick the device in the window. It is slow; for large files use a cable or Wi-Fi.') +
+      pgLi('· <b>Bluetooth tethering</b>: enable Bluetooth tethering on the phone first, click the button to open Network Connections, right-click <b>Bluetooth Network Connection</b> → Connect; the PC then gets internet through the phone.') +
+      pgLi('· <b>Phone audio to PC</b>: when the phone supports audio input, enable <b>Media audio</b> for this PC in the phone\'s Bluetooth settings and the phone\'s sound comes out of the PC speakers.') +
+      pgLi('· SMS, contacts, call audio: Windows 11 has no built-in UI for these, so TieBell marks them honestly as not supported by the system — install the phone maker\'s PC app or use the phone directly; TieBell does not pretend to handle them.') +
+      '<div class=pg-tip>Capabilities are read from the Bluetooth services Windows really enumerates, never guessed. Some phones do not advertise services; then it shows "no public services" — click <b>Bluetooth &amp; devices</b> to check in Windows.</div>' +
+
+      pgH('7', 'Signal strength') +
+      pgLi('If the card status shows four small bars and a negative number (e.g. <b>-52</b>), that is the signal strength Windows recorded when it last discovered the device (dBm): around -50 is strong, -70 weak, below -85 unstable.') +
+      pgLi('The pairing page shows signal bars and a strong / medium / weak tag for every device; devices found by the classic Bluetooth scan may have no number and are only tagged <b>Scanned</b>.') +
+      '<div class=pg-tip>Windows does not give apps a <b>live</b> signal strength for connected classic Bluetooth (headphones / speakers), so connected devices often show no number — nothing shown means Windows has no record.</div>' +
+
+      pgH('8', 'Tray · Hotkey · Start with Windows') +
+      pgLi('The <b>×</b> button only hides the panel; TieBell stays in the tray at the bottom right. <b>Left-click</b> the tray icon or press <b>Ctrl+Alt+B</b> to show / hide; <b>right-click</b> the tray icon to refresh or quit.') +
+      pgLi('The <b>中文 / EN</b> toggle at the top switches the whole interface between Chinese and English; your choice is remembered.') +
+      pgLi('The gear (Settings) lets you turn on <b>Start with Windows</b>, <b>Always on top</b> and <b>Auto-switch default output</b>.') +
+
+      pgH('9', 'Troubleshooting') +
+      pgLi('The device is connected to a phone or another PC: disconnect it there first, then connect here.') +
+      pgLi('The device is off, out of power or out of range: power it on and move closer, then try again.') +
+      pgLi('Connected but very quiet: click <b>Switch to stereo</b> on the card, or disconnect and reconnect.') +
+      pgLi('Changed phones or the pairing got lost: card <b>⋯</b> → <b>Re-pair</b>, or remove the device in Windows Settings and pair it again.') +
+      pgLi('"Bluetooth service not running": start Bluetooth Support Service in Services, or restart the PC.') +
+      '<div class=pg-foot>These notes follow the version · Current version v' + esc(S.settings.version || '') + '</div>';
+  }
+
+  function disclaimerEn(){
+    return '' +
+      pgP('Last updated: ' + esc(S.settings.release || '') + '　·　Applies to: v' + esc(S.settings.version || '')) +
+      '<div class="pg-li">1. This is a free personal tool provided "<b>as is</b>", without warranty of any kind, express or implied, including but not limited to merchantability and fitness for a particular purpose.</div>' +
+      '<div class="pg-li">2. The app operates on devices <b>already paired</b> with this PC through the Bluetooth APIs Windows provides, and calls the system pairing API to pair <b>new devices</b>. It does not modify Bluetooth drivers, does not store or upload device information, and requires no administrator rights.</div>' +
+      '<div class="pg-li">3. Bluetooth connection, disconnection and volume sync depend on device firmware, drivers and the radio environment; success is not guaranteed and may fail while another host is using the device. Volume, mute and default output act on the Windows output for this Bluetooth audio device; some devices mirror them to their own volume or playback state.</div>' +
+      '<div class="pg-li">4. The "signal strength" shown in the UI is a historical value Windows recorded when it last discovered the device; it is <b>not a live link-quality measurement</b> and is for reference only.</div>' +
+      '<div class="pg-li">5. The app collects and uploads no personal data. It stays offline normally; only when you click <b>Check for updates</b> does it read one public version list, or open a public web page in your system browser when you click the corresponding button.</div>' +
+      '<div class="pg-li">6. The author accepts no liability for any direct or indirect loss arising from the use of, or inability to use, this app.</div>' +
+      '<div class="pg-li">7. Use of this app is subject to the laws and regulations of your jurisdiction and to the terms of use of your devices.</div>' +
+      '<div class="pg-foot">' + esc(S.settings.copyright || '© 永远的兰兰 · Lanlan Eternal') + '<br>' + esc(S.settings.license || 'MIT') + ' License</div>';
+  }
+
+  function aboutEn(){
+    var st = S.settings;
+    var ad = S.adapter;
+    var cl = ((st.changelog_en && st.changelog_en.length ? st.changelog_en : []) || []).slice(0, 3).map(function(x){
+      return '<div class="log-item"><span class="log-v">v' + esc(x[0]) + '</span><span class="log-d">' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></div>';
+    }).join('');
+    return '' +
+      '<div class="pg-hero">' + brandSvg() +
+        '<div><div class="pg-app">TieBell</div><div class="pg-sub">系铃 · v' + esc(st.version || '') + ' · Windows 11 / 10</div></div>' +
+      '</div>' +
+      '<p class="pg-lead">Paired Bluetooth headphones and speakers connect with one click; adjust volume and switch the default output right here, and scan &amp; pair new devices in the app too.<br>No more digging through Windows Settings.</p>' +
+      '<div class="pg-tip"><b>Name</b>: from the Chinese proverb "解铃还须系铃人" — the device is a bell you tied on: when to connect (tie the bell) and when to disconnect (untie it) is up to you.</div>' +
+      '<div class="kv">' +
+        '<div><span>Current version</span><b>v' + esc(st.version || '') + ' (' + esc(st.release || '') + ')</b></div>' +
+        '<div><span>Bluetooth adapter</span><b id="pgAdapter">' + esc(ad && ad.name ? ad.name : '—') + '</b></div>' +
+        '<div><span>Signal source</span><b>' + (st.signal_ok ? 'Windows device association record (last discovery)' : 'not provided by the system') + '</b></div>' +
+        '<div><span>Copyright</span><b>' + esc(st.copyright || '') + '</b></div>' +
+      '</div>' +
+      '<div class="upd-box">' +
+        '<div class="upd-top"><button class="btn primary" id="btnCheckUpd" type="button">Check for updates</button>' +
+          '<div class="upd-note" id="updNote">' + (S.upd.state === 'busy' ? 'Reading the version list…' : 'Offline by default; one click reads one public version list') + '</div></div>' +
+        '<div class="upd-res" id="updRes"></div>' +
+      '</div>' +
+      '<div class="link-row">' +
+        '<button class="btn" type="button" data-act="openHub" title="' + esc(st.hub || '') + '">Lanlan Software Collection</button>' +
+        '<button class="btn" type="button" data-act="openRepo" title="' + esc(st.repo || DEFAULT_REPO) + '">GitHub repository</button>' +
+      '</div>' +
+      (cl ? '<div class="pg-h"><span class="n">·</span>Recent changes</div><div class="log-list">' + cl + '</div>' : '') +
+      '<div class="pg-foot">' + esc(st.copyright || '') + ' · ' + esc(st.license || 'MIT') + ' License<br>Provided as is — see "Disclaimer"</div>';
+  }
+
+  function pageTitle(name){
+    if (name === 'help') return L('使用说明', 'Help');
+    if (name === 'disclaimer') return L('免责声明', 'Disclaimer');
+    if (name === 'about') return L('关于与更新', 'About & updates');
+    if (name === 'pair') return L('配对新设备', 'Pair a new device');
+    return '';
+  }
 
   function renderPage(){
     var name = S.page;
     if (!name) return;
-    $('#pgTitle').textContent = PAGE_TITLE[name] || '';
+    $('#pgTitle').textContent = pageTitle(name);
     var body = $('#pgBody');
-    if (name === 'help') body.innerHTML = helpHtml();
-    else if (name === 'disclaimer') body.innerHTML = disclaimerHtml();
-    else if (name === 'about'){ body.innerHTML = aboutHtml(); renderUpdResult(); }
+    if (name === 'help') body.innerHTML = S.lang === 'en' ? helpEn() : helpHtml();
+    else if (name === 'disclaimer') body.innerHTML = S.lang === 'en' ? disclaimerEn() : disclaimerHtml();
+    else if (name === 'about'){ body.innerHTML = S.lang === 'en' ? aboutEn() : aboutHtml(); renderUpdResult(); }
     else if (name === 'pair'){ lastPairSig = ''; renderPair(true); return; }
     body.scrollTop = 0;
   }
@@ -1282,13 +1493,13 @@
 
   function openExternal(url, okLabel){
     var u = safeExtUrl(url);
-    if (!u){ toast('bad', '链接已被拦截', '不在允许的官方地址内，未打开。'); return; }
+    if (!u){ toast('bad', L('链接已被拦截', 'Link blocked'), L('不在允许的官方地址内，未打开。', 'Not on the allowed official hosts — not opened.')); return; }
     var a = api();
     if (!a){ return; }
     a.open_url(u).then(function(res){
       if (res && res.ok){ if (okLabel) toast('info', okLabel, ''); }
-      else toast('bad', '没能打开浏览器', '可以手动复制链接到浏览器打开。');
-    }).catch(function(){ toast('bad', '没能打开浏览器', ''); });
+      else toast('bad', L('没能打开浏览器', 'Could not open the browser'), L('可以手动复制链接到浏览器打开。', 'You can copy the link into a browser manually.'));
+    }).catch(function(){ toast('bad', L('没能打开浏览器', 'Could not open the browser'), ''); });
   }
 
   function renderUpdResult(){
@@ -1296,9 +1507,10 @@
     if (!box) return;
     var st = S.upd.state, res = S.upd.res || {};
     var note = document.getElementById('updNote');
-    if (note) note.textContent = (st === 'busy') ? '正在读取版本清单…' : '平时不联网；点一次只读一份公开的版本清单';
+    if (note) note.textContent = (st === 'busy') ? L('正在读取版本清单…', 'Reading the version list…')
+      : L('平时不联网；点一次只读一份公开的版本清单', 'Offline by default; one click reads one public version list');
     if (st === 'busy'){
-      box.innerHTML = '<div class="upd-line"><span class="spinner"></span>正在检查版本清单…</div>';
+      box.innerHTML = '<div class="upd-line"><span class="spinner"></span>' + esc(L('正在检查版本清单…', 'Checking the version list…')) + '</div>';
       return;
     }
     if (st !== 'done'){
@@ -1306,42 +1518,54 @@
       return;
     }
     if (!res.ok){
-      box.innerHTML = '<div class="upd-bad">检查失败：连不上版本服务器（可能网络不通或当前离线）。<br>其它功能都不受影响，稍后再试即可。</div>';
+      box.innerHTML = '<div class="upd-bad">' + (S.lang === 'en'
+        ? 'Check failed: could not reach the version server (no network or offline).<br>Everything else keeps working — just try again later.'
+        : '检查失败：连不上版本服务器（可能网络不通或当前离线）。<br>其它功能都不受影响，稍后再试即可。') + '</div>';
       return;
     }
     if (res.state === 'unlisted'){
-      box.innerHTML = '<div class="upd-line">版本清单（' + esc(res.checked_at || '') + '）里还没有收录系铃。<br>当前 v' + esc(res.current || '') + ' 视为最新；发布后这里会自动提示升级。</div>';
+      box.innerHTML = '<div class="upd-line">' + (S.lang === 'en'
+        ? 'The version list (' + esc(res.checked_at || '') + ') does not list TieBell yet.<br>Current v' + esc(res.current || '') + ' is treated as the latest; updates will show here once published.'
+        : '版本清单（' + esc(res.checked_at || '') + '）里还没有收录系铃。<br>当前 v' + esc(res.current || '') + ' 视为最新；发布后这里会自动提示升级。') + '</div>';
       return;
     }
     if (res.state === 'latest' || cmpVer(res.latest, res.current) <= 0){
-      box.innerHTML = '<div class="upd-ok">' + ICON.checkCircle + '已是最新版本 v' + esc(res.current || '') + '</div>' +
-        '<div class="upd-note" style="margin-top:4px">核对时间 ' + esc(res.checked_at || '') + (res.latest ? ' · 清单版本 v' + esc(res.latest) : '') + '</div>';
+      box.innerHTML = '<div class="upd-ok">' + ICON.checkCircle + esc(L('已是最新版本 v' + (res.current || ''), 'You are on the latest version v' + (res.current || ''))) + '</div>' +
+        '<div class="upd-note" style="margin-top:4px">' + esc(L('核对时间 ', 'Checked at ') + (res.checked_at || '') + (res.latest ? L(' · 清单版本 v', ' · listed version v') + res.latest : '')) + '</div>';
       return;
     }
     // 有新版本
     var builds = (res.builds || []).filter(function(b){ return b && b.file; });
     var exes = builds.filter(function(b){ return /\.exe$/i.test(b.file); });
-    var html = '<div class="upd-new">发现新版本 <b>v' + esc(res.latest) + '</b>' +
-      (res.released ? ' <span class="upd-note">发布 ' + esc(res.released) + '</span>' : '') + '</div>';
+    var html = '<div class="upd-new">' + (S.lang === 'en'
+        ? 'New version available <b>v' + esc(res.latest) + '</b>'
+        : '发现新版本 <b>v' + esc(res.latest) + '</b>') +
+      (res.released ? ' <span class="upd-note">' + esc(L('发布 ' + res.released, 'released ' + res.released)) + '</span>' : '') + '</div>';
     if (exes.length){
       var b = exes[0];
       var urls = (b.urls || []).map(function(x){ return { m: x.m, u: safeExtUrl(x.u) }; }).filter(function(x){ return !!x.u; });
       if (urls.length){
-        html += '<div class="upd-btns"><button class="btn primary wide" type="button" data-act="updGo" data-u="' + esc(urls[0].u) + '">下载 ' + esc(b.file) + ' · ' + fmtSize(b.size) + '</button></div>';
+        html += '<div class="upd-btns"><button class="btn primary wide" type="button" data-act="updGo" data-u="' + esc(urls[0].u) + '">' + esc(L('下载 ', 'Download ') + b.file + ' · ' + fmtSize(b.size)) + '</button></div>';
         if (urls.length > 1){
-          html += '<div class="upd-mirrors"><span class="upd-note">下载慢或被拦可以换：</span>' +
+          html += '<div class="upd-mirrors"><span class="upd-note">' + esc(L('下载慢或被拦可以换：', 'Slow or blocked? Try: ')) + '</span>' +
             urls.slice(1).map(function(x){
-              return '<button class="lnk" type="button" data-act="updGo" data-u="' + esc(x.u) + '">' + esc(MIRROR_LABEL[x.m] || x.m || '备用链接') + '</button>';
+              return '<button class="lnk" type="button" data-act="updGo" data-u="' + esc(x.u) + '">' + esc(mirrorLabel(x.m) || x.m || L('备用链接', 'backup link')) + '</button>';
             }).join('') + '</div>';
         }
         if (b.sha256) html += '<div class="upd-sha">sha256 ' + esc(b.sha256) + '</div>';
-        html += '<div class="upd-note">下载会由系统浏览器打开。下完后关掉本程序，用新文件<b>替换旧的 TieBell.exe</b> 就行，设置与设备记录都保留。</div>';
+        html += '<div class="upd-note">' + (S.lang === 'en'
+          ? 'The download opens in your system browser. When done, close TieBell and <b>replace the old TieBell.exe</b> with the new file — settings and device records are kept.'
+          : '下载会由系统浏览器打开。下完后关掉本程序，用新文件<b>替换旧的 TieBell.exe</b> 就行，设置与设备记录都保留。') + '</div>';
       } else {
-        html += '<div class="upd-note">清单里记录的下载链接不在允许的官方地址内，已拦截；可以到 GitHub 仓库的 Releases 页面手动下载。</div>';
+        html += '<div class="upd-note">' + (S.lang === 'en'
+          ? 'The download link recorded in the list is not on an allowed official host and was blocked; get it manually from the GitHub Releases page.'
+          : '清单里记录的下载链接不在允许的官方地址内，已拦截；可以到 GitHub 仓库的 Releases 页面手动下载。') + '</div>';
       }
     } else {
-      html += '<div class="upd-note">版本清单里还没有 Windows 版安装包；可以到 GitHub 仓库的 Releases 页面看看。</div>' +
-        '<div class="upd-btns"><button class="btn" type="button" data-act="openRepo">打开 GitHub 仓库</button></div>';
+      html += '<div class="upd-note">' + (S.lang === 'en'
+        ? 'The version list has no Windows build yet; check the GitHub Releases page.'
+        : '版本清单里还没有 Windows 版安装包；可以到 GitHub 仓库的 Releases 页面看看。') + '</div>' +
+        '<div class="upd-btns"><button class="btn" type="button" data-act="openRepo">' + esc(L('打开 GitHub 仓库', 'Open GitHub repository')) + '</button></div>';
     }
     box.innerHTML = html;
   }
@@ -1372,47 +1596,90 @@
     return a.replace(/(..)(?=.)/g, '$1:');
   }
 
+  var PAIR_STATUS_EN = {
+    0: 'Paired',
+    1: 'The device is not ready — put it in pairing mode and try again',
+    2: 'Pairing failed — move closer to the device and try again',
+    3: 'Already paired before — you can connect directly',
+    4: 'The device rejected pairing (it may be connected to a phone — disconnect it there first)',
+    5: 'The device already has the maximum number of connections — disconnect it from the other device first',
+    6: 'Bluetooth adapter error — try again later',
+    7: 'Authentication timed out — move closer and retry',
+    8: 'The device does not allow this pairing method — use the Windows "Add a device" wizard',
+    9: 'Authentication failed (PIN or confirmation) — use the Windows "Add a device" wizard',
+    10: 'The device has no usable Bluetooth service configuration',
+    11: 'The device does not support the required security level — use the Windows "Add a device" wizard',
+    12: 'Windows refused this pairing (you can add it manually in Settings → Bluetooth & devices)',
+    13: 'Invalid pairing data — please retry',
+    14: 'Pairing was cancelled',
+    15: 'Another pairing is in progress — try again later',
+    16: 'This device requires a PIN — use the Windows "Add a device" wizard below',
+    17: 'Pairing confirmation was rejected',
+    18: 'The device is already bonded to another device — unpair it there first',
+    19: 'Pairing failed — keep the device in pairing mode and retry, or use the Windows wizard below'
+  };
+  function pairFailText(res){
+    if (S.lang !== 'en') return (res && res.text) || '';
+    var s = res && res.status;
+    return PAIR_STATUS_EN[s] || 'Pairing did not complete — please try again.';
+  }
+  function pairStartFailText(res){
+    if (res && res.error === 'not_found') return L('这台设备已经离开列表，请重新搜索。', 'This device has left the list — please scan again.');
+    if (res && res.error === 'no-winrt') return L('当前环境不支持内置配对，请用下面的系统向导。', 'Built-in pairing is not available here — use the Windows wizard below.');
+    if (res && res.error === 'bad_id') return L('设备标识无效，请重新搜索后再试。', 'Invalid device id — scan again and retry.');
+    return L('配对请求没有发出去，请重试。', 'The pairing request was not sent — please try again.');
+  }
+
   function sigHtml(rssi, via){
     rssi = Number(rssi) || 0;
-    if (rssi >= 0) return via === 'inquiry' ? '<span class="sig-word mid">扫描到</span>' : '';
+    if (rssi >= 0) return via === 'inquiry' ? '<span class="sig-word mid">' + esc(L('扫描到', 'Scanned')) + '</span>' : '';
     var lvl = rssi >= -55 ? 5 : (rssi >= -62 ? 4 : (rssi >= -70 ? 3 : (rssi >= -78 ? 2 : 1)));
     var bars = '';
     for (var i = 0; i < 4; i++) bars += '<i class="' + (i < Math.min(lvl, 4) ? 'on' : '') + '"></i>';
-    var w = rssi >= -60 ? ['强', 'strong'] : (rssi >= -75 ? ['中', 'mid'] : ['弱', 'weak']);
-    return '<span class="sig lv' + lvl + '" title="搜索到的信号 ' + rssi + ' dBm（越接近 0 越强）">' + bars + '<b>' + rssi + '</b></span>' +
-      '<span class="sig-word ' + w[1] + '">' + w[0] + '</span>';
+    var w = rssi >= -60 ? [L('强', 'Strong'), 'strong'] : (rssi >= -75 ? [L('中', 'Medium'), 'mid'] : [L('弱', 'Weak'), 'weak']);
+    return '<span class="sig lv' + lvl + '" title="' + esc(L('搜索到的信号 ' + rssi + ' dBm（越接近 0 越强）', 'Discovered signal ' + rssi + ' dBm (closer to 0 is stronger)')) + '">' + bars + '<b>' + rssi + '</b></span>' +
+      '<span class="sig-word ' + w[1] + '">' + esc(w[0]) + '</span>';
   }
 
   function pairName(id){ return (S.pair.names && S.pair.names[id]) || ''; }
 
   function pairPageHtml(){
-    var P = S.pair;
+    var P = S.pair, en = S.lang === 'en';
     var scanning = P.scanning, pairing = P.pairing, res = P.result;
     var devs = (P.devices || []).filter(function(d){ return !(res && res.ok && res.id === d.id); });
     var h = '';
     if (!P.ok){
-      h += '<div class="pg-tip" style="margin:0 0 12px"><b>当前环境无法内置搜索</b>（缺少 WinRT 运行库）。<br>点下面的按钮，用 Windows 自带的「添加设备」向导完成配对。</div>';
+      h += '<div class="pg-tip" style="margin:0 0 12px">' + (en
+        ? '<b>Built-in scanning is not available here</b> (WinRT runtime missing).<br>Use the button below to finish pairing with the Windows "Add a device" wizard.'
+        : '<b>当前环境无法内置搜索</b>（缺少 WinRT 运行库）。<br>点下面的按钮，用 Windows 自带的「添加设备」向导完成配对。') + '</div>';
     } else {
       var stat;
-      if (scanning) stat = '<span class="spinner"></span><span>正在搜索附近设备… <b id="pairLeft">' + Math.max(0, Math.ceil(P.left)) + ' 秒</b></span>';
-      else if (devs.length) stat = '<span>搜索结束 · 发现 <b>' + devs.length + '</b> 台</span>';
-      else if (P.scanSeen) stat = '<span>没有搜到可配对的设备</span>';
-      else stat = '<span>点「开始搜索」查找附近的设备</span>';
+      if (scanning) stat = '<span class="spinner"></span><span>' + esc(L('正在搜索附近设备… ', 'Scanning for nearby devices… ')) + '<b id="pairLeft">' + Math.max(0, Math.ceil(P.left)) + esc(L(' 秒', ' s')) + '</b></span>';
+      else if (devs.length) stat = '<span>' + esc(L('搜索结束 · 发现 ', 'Scan finished · found ')) + '<b>' + devs.length + '</b>' + esc(L(' 台', '')) + '</span>';
+      else if (P.scanSeen) stat = '<span>' + esc(L('没有搜到可配对的设备', 'No pairable devices found')) + '</span>';
+      else stat = '<span>' + esc(L('点「开始搜索」查找附近的设备', 'Click "Scan" to find nearby devices')) + '</span>';
       h += '<div class="pair-head"><div class="pair-stat">' + stat + '</div>' +
-        '<button class="btn sm' + (scanning ? '' : ' primary') + '" type="button" data-pact="scan">' + (scanning ? '停止' : (P.scanSeen ? '重新搜索' : '开始搜索')) + '</button></div>' +
-        '<div class="pg-tip pair-tip">把设备开机并进入<b>配对模式</b>：耳机 / 音箱多长按电源键或配对键直到指示灯快闪；键盘 / 鼠标多长按背面对码键 3 秒。手机正连着它的话，先在手机上断开。<br>刚开机进入配对模式的设备会排在最前面并标「<b>刚出现</b>」；信号「强」= 离你近，不确定时别连信号最强的陌生设备。</div>';
+        '<button class="btn sm' + (scanning ? '' : ' primary') + '" type="button" data-pact="scan">' + esc(scanning ? L('停止', 'Stop') : (P.scanSeen ? L('重新搜索', 'Scan again') : L('开始搜索', 'Scan'))) + '</button></div>' +
+        '<div class="pg-tip pair-tip">' + (en
+          ? 'Power the device on and put it in <b>pairing mode</b>: headphones / speakers — long-press the power or pairing button until the LED flashes quickly; keyboards / mice — long-press the pairing button underneath for 3 seconds. If a phone is connected to it, disconnect there first.<br>Devices that just powered on in pairing mode are pinned at the top and tagged <b>Just appeared</b>; <b>Strong</b> signal means it is close to you — when unsure, do not connect to a stranger device with the strongest signal.'
+          : '把设备开机并进入<b>配对模式</b>：耳机 / 音箱多长按电源键或配对键直到指示灯快闪；键盘 / 鼠标多长按背面对码键 3 秒。手机正连着它的话，先在手机上断开。<br>刚开机进入配对模式的设备会排在最前面并标「<b>刚出现</b>」；信号「强」= 离你近，不确定时别连信号最强的陌生设备。') + '</div>';
 
       if (pairing){
-        h += '<div class="p-wait"><span class="spinner"></span><span>正在和「' + esc(pairName(pairing) || '新设备') + '」配对…<br>若设备或系统弹出确认 / PIN 码窗口，请按提示完成。</span></div>';
+        var pn = pairName(pairing) || L('新设备', 'new device');
+        h += '<div class="p-wait"><span class="spinner"></span><span>' + esc(L('正在和「' + pn + '」配对…', 'Pairing with "' + pn + '"…')) + '<br>' + esc(L('若设备或系统弹出确认 / PIN 码窗口，请按提示完成。', 'If the device or Windows shows a confirmation / PIN dialog, complete it as prompted.')) + '</span></div>';
       }
       if (res){
         if (res.ok){
           var rn = P.resName || pairName(res.id);
-          h += '<div class="p-res ok">' + ICON.checkCircle + '<div><b>已配对' + (rn ? '「' + esc(rn) + '」' : '新设备') + '</b>' +
-            '<span>' + (Number(res.status) === 3 ? '这台设备之前已经配对过，已在设备列表里。' : '已加入设备列表，返回主界面就能看到它。') + '</span></div></div>';
+          h += '<div class="p-res ok">' + ICON.checkCircle + '<div><b>' + (en
+              ? (rn ? 'Paired "' + esc(rn) + '"' : 'New device paired')
+              : ('已配对' + (rn ? '「' + esc(rn) + '」' : '新设备'))) + '</b>' +
+            '<span>' + esc(Number(res.status) === 3
+              ? L('这台设备之前已经配对过，已在设备列表里。', 'This device was already paired and is in your device list.')
+              : L('已加入设备列表，返回主界面就能看到它。', 'It has been added to your device list — go back to the main view to see it.')) + '</span></div></div>';
         } else {
-          var rn2 = pairName(res.id) || '这台设备';
-          h += '<div class="p-res bad">' + ICON.alertCircle + '<div><b>「' + esc(rn2) + '」没有配对成功</b><span>' + esc(res.text || '请靠近设备再试一次。') + '</span></div></div>';
+          var rn2 = pairName(res.id) || L('这台设备', 'this device');
+          h += '<div class="p-res bad">' + ICON.alertCircle + '<div><b>' + esc(en ? ('Pairing "' + rn2 + '" failed') : ('「' + rn2 + '」没有配对成功')) + '</b><span>' + esc(pairFailText(res)) + '</span></div></div>';
         }
       }
 
@@ -1425,27 +1692,31 @@
           var fresh = !!d.fresh;
           h += '<div class="prow' + (busy ? ' busy' : '') + (fresh ? ' fresh' : '') + '">' +
             '<div class="p-ic">' + ICON.device + '</div>' +
-            '<div class="p-meta"><div class="p-name' + (nm ? '' : ' unknown') + '">' + (fresh ? '<span class="p-fresh">刚出现</span>' : '') + esc(nm || '未知设备') + '</div>' +
+            '<div class="p-meta"><div class="p-name' + (nm ? '' : ' unknown') + '">' + (fresh ? '<span class="p-fresh">' + esc(L('刚出现', 'Just appeared')) + '</span>' : '') + esc(nm || L('未知设备', 'Unknown device')) + '</div>' +
               '<div class="p-sub"><span class="p-addr">' + esc(fmtAddr(d.address || d.id)) + '</span>' + sigHtml(d.rssi, d.via) + '</div></div>' +
             '<button class="p-btn' + (busy ? ' busy' : '') + '" type="button" data-pact="pair" data-id="' + esc(d.id) + '"' + (dis ? ' disabled' : '') + '>' +
-              (busy ? '<span class="spinner"></span>配对中' : '配对') + '</button>' +
+              (busy ? '<span class="spinner"></span>' + esc(L('配对中', 'Pairing')) : esc(L('配对', 'Pair'))) + '</button>' +
             '</div>';
         });
         h += '</div>';
         if (devs.some(function(d){ return !d.can_pair; })){
-          h += '<div class="upd-note" style="margin-top:6px">灰掉的设备系统报告「不支持直接配对」，请用下面的 Windows 向导。</div>';
+          h += '<div class="upd-note" style="margin-top:6px">' + esc(L('灰掉的设备系统报告「不支持直接配对」，请用下面的 Windows 向导。', 'Greyed-out devices are reported by Windows as not supporting direct pairing — use the Windows wizard below.')) + '</div>';
         }
       } else if (scanning){
-        h += '<div class="pair-none">正在搜索…<br>设备开机并进入配对模式后，通常几秒内就会出现在这里</div>';
+        h += '<div class="pair-none">' + (en
+          ? 'Scanning…<br>Once the device is powered on and in pairing mode it usually shows up here within seconds'
+          : '正在搜索…<br>设备开机并进入配对模式后，通常几秒内就会出现在这里') + '</div>';
       } else if (!pairing && P.scanSeen){
-        h += '<div class="pair-none">附近没有发现可配对的设备<br>确认设备已进入配对模式、离电脑近一些，再点「重新搜索」；也可以试试下面的系统向导</div>';
+        h += '<div class="pair-none">' + (en
+          ? 'No pairable devices found nearby<br>Make sure the device is in pairing mode and closer to the PC, then click "Scan again"; you can also try the Windows wizard below'
+          : '附近没有发现可配对的设备<br>确认设备已进入配对模式、离电脑近一些，再点「重新搜索」；也可以试试下面的系统向导') + '</div>';
       }
     }
     h += '<div class="pair-wiz">' +
-      '<button class="btn wide" type="button" data-pact="wizard">用 Windows「添加设备」向导</button>' +
-      '<div class="upd-note">需要输入 PIN 码、搜不到设备，或配对键鼠 / 手柄时，用系统向导更稳妥。向导里配好后回到系铃，主界面会自动刷新。</div>' +
+      '<button class="btn wide" type="button" data-pact="wizard">' + esc(L('用 Windows「添加设备」向导', 'Use the Windows "Add a device" wizard')) + '</button>' +
+      '<div class="upd-note">' + esc(L('需要输入 PIN 码、搜不到设备，或配对键鼠 / 手柄时，用系统向导更稳妥。向导里配好后回到系铃，主界面会自动刷新。', 'For PIN codes, devices that never show up, or when pairing keyboards / mice / gamepads, the Windows wizard is more reliable. When done there, come back to TieBell — the main view refreshes automatically.')) + '</div>' +
       '</div>' +
-      '<div class="pg-foot">配对由 Windows 系统完成 · 不保存、不上传任何设备信息</div>';
+      '<div class="pg-foot">' + esc(L('配对由 Windows 系统完成 · 不保存、不上传任何设备信息', 'Pairing is done by Windows · no device information is stored or uploaded')) + '</div>';
     return h;
   }
 
@@ -1468,7 +1739,7 @@
 
   function pairUpdateLeft(){
     var el = document.getElementById('pairLeft');
-    if (el && S.pair.scanning) el.textContent = Math.max(0, Math.ceil(S.pair.left)) + ' 秒';
+    if (el && S.pair.scanning) el.textContent = Math.max(0, Math.ceil(S.pair.left)) + L(' 秒', ' s');
   }
 
   function pairApply(snap){
@@ -1497,7 +1768,7 @@
       if (r.ok){
         P.resName = P.names[r.id] || '';
         var nm = P.resName;
-        toast('ok', '已配对' + (nm ? '「' + nm + '」' : '新设备'), '已加入设备列表，返回主界面就能看到它');
+        toast('ok', L('已配对' + (nm ? '「' + nm + '」' : '新设备'), nm ? ('Paired "' + nm + '"') : 'New device paired'), L('已加入设备列表，返回主界面就能看到它', 'Added to your device list — go back to the main view to see it'));
         setTimeout(function(){ resync(); }, 350);
       }
     }
@@ -1582,14 +1853,14 @@
   function askUnpair(dev){
     var a = api(); if (!a) return;
     openDlg({
-      title: '解除配对「' + dev.name + '」？',
-      desc: '会从这台电脑里<b>删除这台设备</b>，以后要连它得重新配对。<br>只影响本机，不影响设备本身。',
-      ok: '解除配对', cancel: '保留', danger: true,
+      title: L('解除配对「' + dev.name + '」？', 'Unpair "' + dev.name + '"?'),
+      desc: L('会从这台电脑里<b>删除这台设备</b>，以后要连它得重新配对。<br>只影响本机，不影响设备本身。', 'This <b>removes the device from this PC</b>; you will need to pair it again to use it.<br>It only affects this PC — the device itself is untouched.'),
+      ok: L('解除配对', 'Unpair'), cancel: L('保留', 'Keep'), danger: true,
       onOk: function(){
         Promise.resolve(a.unpair(dev.id)).then(function(res){
-          if (res && res.ok) toast('info', '正在解除配对…', '');
-          else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
-          else toast('bad', '没能解除配对', '请稍后再试。');
+          if (res && res.ok) toast('info', L('正在解除配对…', 'Unpairing…'), '');
+          else if (res && res.busy) toast('info', L('正在忙', 'Busy'), L('等当前操作完成再试。', 'Wait for the current operation to finish and try again.'));
+          else toast('bad', L('没能解除配对', 'Could not unpair'), L('请稍后再试。', 'Please try again later.'));
         }).catch(function(){});
       }
     });
@@ -1597,14 +1868,14 @@
   function askRepair(dev){
     var a = api(); if (!a) return;
     openDlg({
-      title: '重新配对「' + dev.name + '」？',
-      desc: '先删除当前配对，然后会自动跳到「添加新设备」并开始搜索。<br>请先把设备开机并进入<b>配对模式</b>（指示灯快闪）。',
-      ok: '删除并重新搜索', cancel: '取消',
+      title: L('重新配对「' + dev.name + '」？', 'Re-pair "' + dev.name + '"?'),
+      desc: L('先删除当前配对，然后会自动跳到「添加新设备」并开始搜索。<br>请先把设备开机并进入<b>配对模式</b>（指示灯快闪）。', 'The current pairing is removed, then TieBell jumps to New device and starts scanning.<br>Power the device on and put it in <b>pairing mode</b> first (LED flashing quickly).'),
+      ok: L('删除并重新搜索', 'Remove & scan again'), cancel: L('取消', 'Cancel'),
       onOk: function(){
         Promise.resolve(a.repair(dev.id)).then(function(res){
-          if (res && res.ok) toast('info', '正在解除旧配对…', '完成后会自动打开「添加新设备」');
-          else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
-          else toast('bad', '没能重新配对', '请稍后再试。');
+          if (res && res.ok) toast('info', L('正在解除旧配对…', 'Removing the old pairing…'), L('完成后会自动打开「添加新设备」', 'New device will open automatically when done'));
+          else if (res && res.busy) toast('info', L('正在忙', 'Busy'), L('等当前操作完成再试。', 'Wait for the current operation to finish and try again.'));
+          else toast('bad', L('没能重新配对', 'Could not re-pair'), L('请稍后再试。', 'Please try again later.'));
         }).catch(function(){});
       }
     });
@@ -1642,9 +1913,9 @@
       var ch = hb.closest('.card'); var dh = ch ? findDev(ch.dataset.id) : null;
       var ah = api(); if (!dh || !ah) return;
       Promise.resolve(ah.switch_stereo(dh.id)).then(function(res){
-        if (res && res.ok) toast('info', '正在切回立体声…', '把蓝牙通道从免提切到 A2DP 立体声，大约 3 秒');
-        else if (res && res.busy) toast('info', '正在忙', '等当前操作完成再试。');
-        else toast('bad', '没能切换', '请稍后再试一次。');
+        if (res && res.ok) toast('info', L('正在切回立体声…', 'Switching back to stereo…'), L('把蓝牙通道从免提切到 A2DP 立体声，大约 3 秒', 'Switching the Bluetooth channel from Hands-Free to A2DP stereo, about 3 seconds'));
+        else if (res && res.busy) toast('info', L('正在忙', 'Busy'), L('等当前操作完成再试。', 'Wait for the current operation to finish and try again.'));
+        else toast('bad', L('没能切换', 'Could not switch'), L('请稍后再试一次。', 'Please try again in a moment.'));
       }).catch(function(){});
       return;
     }
@@ -1652,16 +1923,16 @@
     if (cb){
       var cap = cb.getAttribute('data-cap'); var ac = api(); if (!ac) return;
       if (cap === 'send') Promise.resolve(ac.open_file_send()).then(function(r){
-        if (r && r.ok) toast('info', '已打开「蓝牙文件传送」', '选择要发送的文件，再在设备列表里选这台手机。');
-        else toast('bad', '没能打开蓝牙文件传送', '可在开始菜单搜索「蓝牙文件传送」。');
+        if (r && r.ok) toast('info', L('已打开「蓝牙文件传送」', 'Bluetooth File Transfer opened'), L('选择要发送的文件，再在设备列表里选这台手机。', 'Pick the file to send, then choose this phone in the device list.'));
+        else toast('bad', L('没能打开蓝牙文件传送', 'Could not open Bluetooth File Transfer'), L('可在开始菜单搜索「蓝牙文件传送」。', 'Search "Bluetooth File Transfer" in the Start menu.'));
       }).catch(function(){});
       else if (cap === 'recv') Promise.resolve(ac.open_file_recv()).then(function(r){
-        if (r && r.ok) toast('info', '正在等待对方发送文件', '在这台手机上选「分享 → 蓝牙」发给电脑。');
-        else toast('bad', '没能打开蓝牙文件接收', '');
+        if (r && r.ok) toast('info', L('正在等待对方发送文件', 'Waiting for the device to send a file'), L('在这台手机上选「分享 → 蓝牙」发给电脑。', 'On the phone choose Share → Bluetooth and send to the PC.'));
+        else toast('bad', L('没能打开蓝牙文件接收', 'Could not open Bluetooth File Receive'), '');
       }).catch(function(){});
       else if (cap === 'pan') Promise.resolve(ac.open_network_center()).then(function(r){
-        if (r && r.ok) toast('info', '已打开「网络连接」', '先在手机开启「蓝牙网络共享」，这里会出现「蓝牙网络连接」：右键 → 连接。');
-        else toast('bad', '没能打开网络连接', '');
+        if (r && r.ok) toast('info', L('已打开「网络连接」', 'Network Connections opened'), L('先在手机开启「蓝牙网络共享」，这里会出现「蓝牙网络连接」：右键 → 连接。', 'Enable Bluetooth tethering on the phone first; "Bluetooth Network Connection" will appear here: right-click → Connect.'));
+        else toast('bad', L('没能打开网络连接', 'Could not open Network Connections'), '');
       }).catch(function(){});
       else if (cap === 'settings') Promise.resolve(ac.open_bluetooth_settings()).catch(function(){});
       return;
@@ -1686,9 +1957,9 @@
       if (dev1 && dev1.audio){
         var a1 = api(); if (!a1) return;
         a1.set_default_audio(dev1.audio.id).then(function(res){
-          if (res && res.ok) toast('info', '正在切到 ' + dev1.name, '');
-          else toast('bad', '切换失败', '系统没有接受这次修改。');
-        }).catch(function(){ toast('bad', '切换失败', ''); });
+          if (res && res.ok) toast('info', L('正在切到 ' + dev1.name, 'Switching to ' + dev1.name), '');
+          else toast('bad', L('切换失败', 'Switch failed'), L('系统没有接受这次修改。', 'Windows did not accept the change.'));
+        }).catch(function(){ toast('bad', L('切换失败', 'Switch failed'), ''); });
       }
       return;
     }
@@ -1763,12 +2034,12 @@
     var b = t.closest('button[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
-    if (act === 'updGo'){ openExternal(b.getAttribute('data-u'), '已在浏览器打开下载链接'); return; }
+    if (act === 'updGo'){ openExternal(b.getAttribute('data-u'), L('已在浏览器打开下载链接', 'Download link opened in your browser')); return; }
     var a = api(); if (!a) return;
     if (act === 'openHub'){
-      a.open_hub().then(function(res){ if (res && res.ok) toast('info', '已在浏览器打开「兰兰软件集」', ''); else toast('bad', '没能打开浏览器', ''); }).catch(function(){});
+      a.open_hub().then(function(res){ if (res && res.ok) toast('info', L('已在浏览器打开「兰兰软件集」', 'Opened Lanlan Software Collection in your browser'), ''); else toast('bad', L('没能打开浏览器', 'Could not open the browser'), ''); }).catch(function(){});
     } else if (act === 'openRepo'){
-      a.open_repo().then(function(res){ if (res && res.ok) toast('info', '已在浏览器打开 GitHub 仓库', ''); else toast('bad', '没能打开浏览器', ''); }).catch(function(){});
+      a.open_repo().then(function(res){ if (res && res.ok) toast('info', L('已在浏览器打开 GitHub 仓库', 'Opened the GitHub repository in your browser'), ''); else toast('bad', L('没能打开浏览器', 'Could not open the browser'), ''); }).catch(function(){});
     }
   });
 
@@ -1814,15 +2085,12 @@
       Promise.resolve(a.pair_device(id)).then(function(res){
         if (res && res.ok === false){
           P.pendId = null; P.pairing = null;
-          var msg = res.error === 'not_found' ? '这台设备已经离开列表，请重新搜索。'
-            : (res.error === 'no-winrt' ? '当前环境不支持内置配对，请用下面的系统向导。'
-            : (res.error === 'bad_id' ? '设备标识无效，请重新搜索后再试。' : '配对请求没有发出去，请重试。'));
-          toast('bad', '没能开始配对', msg);
+          toast('bad', L('没能开始配对', 'Could not start pairing'), pairStartFailText(res));
           renderPair(true);
         }
       }).catch(function(){
         P.pendId = null; P.pairing = null; renderPair(true);
-        toast('bad', '没能开始配对', '');
+        toast('bad', L('没能开始配对', 'Could not start pairing'), '');
       });
       return;
     }
@@ -1830,7 +2098,7 @@
       if (!a) return;
       Promise.resolve(a.open_pair_wizard()).then(function(res){
         if (res && res.ok){
-          toast('info', '已打开 Windows「添加设备」向导', '在向导里完成配对；配好后回到系铃，主界面会刷新。');
+          toast('info', L('已打开 Windows「添加设备」向导', 'Windows "Add a device" wizard opened'), L('在向导里完成配对；配好后回到系铃，主界面会刷新。', 'Finish pairing in the wizard; when done, come back to TieBell — the main view refreshes.'));
           [3000, 7000, 14000].forEach(function(ms){
             setTimeout(function(){
               if (S.page !== 'pair') return;
@@ -1838,9 +2106,9 @@
             }, ms);
           });
         } else {
-          toast('bad', '没能打开系统向导', '可以手动打开：设置 → 蓝牙和其他设备 → 添加设备。');
+          toast('bad', L('没能打开系统向导', 'Could not open the Windows wizard'), L('可以手动打开：设置 → 蓝牙和其他设备 → 添加设备。', 'Open it manually: Settings → Bluetooth & devices → Add device.'));
         }
-      }).catch(function(){ toast('bad', '没能打开系统向导', ''); });
+      }).catch(function(){ toast('bad', L('没能打开系统向导', 'Could not open the Windows wizard'), ''); });
     }
   });
 
@@ -1851,9 +2119,9 @@
     Promise.resolve(a.set_autostart(want)).then(function(res){
       if (res && res.settings){ S.settings = Object.assign({}, S.settings, res.settings); }
       if (res && !res.ok){
-        toast('bad', '设置开机自启失败', '可以稍后再试，或检查安全软件是否拦截了启动项。');
+        toast('bad', L('设置开机自启失败', 'Could not change the startup setting'), L('可以稍后再试，或检查安全软件是否拦截了启动项。', 'Try again later, or check whether security software blocked the startup entry.'));
       } else {
-        toast('info', want ? '已开启开机自启' : '已关闭开机自启', want ? '下次开机后会自动待在托盘里' : '');
+        toast('info', want ? L('已开启开机自启', 'Start with Windows enabled') : L('已关闭开机自启', 'Start with Windows disabled'), want ? L('下次开机后会自动待在托盘里', 'It will wait quietly in the tray after the next boot') : '');
       }
       render();
     }).catch(function(){ render(); });
@@ -1875,6 +2143,13 @@
   });
 
   $('#bannerBtn').addEventListener('click', function(){ var a = api(); if (a) a.open_bluetooth_settings().catch(function(){}); });
+
+  var segEl = $('#langSeg');
+  if (segEl) segEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-lang]') : null;
+    if (!b) return;
+    setLang(b.getAttribute('data-lang'));
+  });
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape'){
@@ -1902,7 +2177,7 @@
             }).catch(function(){});
           }, 70);
         }).catch(function(err){
-          $('#heroTitle').textContent = '界面初始化失败';
+          $('#heroTitle').textContent = L('界面初始化失败', 'Failed to initialize the UI');
           $('#heroSub').textContent = String(err && err.message || err || '');
         });
       } else if (tries++ < 120){
