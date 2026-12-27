@@ -20,9 +20,11 @@ from ctypes import wintypes as wt
 import json
 import logging
 import queue
+import subprocess
 import sys
 import threading
 import time
+import traceback
 import urllib.request
 import webbrowser
 import winreg
@@ -46,11 +48,21 @@ LOG_FILE = _os.path.join(DATA_DIR, "app.log")
 ICON_FILE = _os.path.join(BASE_DIR, "assets", "app.ico")
 
 _os.makedirs(DATA_DIR, exist_ok=True)
+try:
+    if _os.path.exists(LOG_FILE) and _os.path.getsize(LOG_FILE) > 400_000:
+        try:
+            _os.replace(LOG_FILE, LOG_FILE + ".old")
+        except Exception:
+            pass
+except Exception:
+    pass
 logging.basicConfig(
-    filename=LOG_FILE, filemode="w", encoding="utf-8", level=logging.INFO,
+    filename=LOG_FILE, filemode="a", encoding="utf-8", level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
 )
 log = logging.getLogger("tiebell")
+_START_TS = time.time()
+_last_ping = 0.0
 
 # 开发模式：每 20 秒把各线程栈打到 stderr（排查卡死用，正式运行不启用）
 if "--dev" in sys.argv:
@@ -363,18 +375,12 @@ def panel_visible() -> bool:
 
 
 def bring_to_front(hwnd: int) -> None:
+    # 不用 AttachThreadInput：把任意工作线程挂到前台窗口线程的输入队列上，
+    # 在窗口正被点击 / 切换时可能整条输入队列卡死，反而把界面拖成「未响应」。
     try:
-        cur = _k32.GetCurrentThreadId()
-        fg = _u32.GetForegroundWindow()
-        fg_tid = _u32.GetWindowThreadProcessId(fg, None) if fg else 0
-        attached = False
-        if fg_tid and fg_tid != cur:
-            attached = bool(_u32.AttachThreadInput(cur, fg_tid, True))
         _u32.ShowWindow(hwnd, SW_SHOWNORMAL)
         _u32.BringWindowToTop(hwnd)
         _u32.SetForegroundWindow(hwnd)
-        if attached:
-            _u32.AttachThreadInput(cur, fg_tid, False)
     except Exception:
         pass
 
@@ -1032,8 +1038,18 @@ ctrl: Controller = None  # type: ignore
 
 
 # --------------------------------------------------------------------------- JS API
+def _ui_ping():
+    global _last_ping
+    _last_ping = time.time()
+    return {"ok": True}
+
+
 class Api:
+    def ping(self):
+        return _ui_ping()
+
     def boot(self):
+        _ui_ping()
         ctrl.ready.set()
         snap = bt_core.snapshot()
         with ctrl.lock:
@@ -1373,6 +1389,7 @@ def main() -> int:
     parser.add_argument("--minimized", action="store_true")
     parser.add_argument("--dev", action="store_true")
     parser.add_argument("--version", action="store_true")
+    parser.add_argument("--after-hang", action="store_true")  # 看门狗重启：等旧实例退出后再启动
     args, _ = parser.parse_known_args()
     if args.version:
         try:
@@ -1386,15 +1403,34 @@ def main() -> int:
     cls_name = f"TieBellTrayHost{suffix}"
     mutex_name = f"Local\\TieBell_SingleInstance{suffix}"
 
+    ctypes.set_last_error(0)
     _k32.CreateMutexW(None, False, mutex_name)
     if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
-        for _ in range(20):
-            h = _u32.FindWindowW(cls_name, None)
-            if h:
-                _u32.PostMessageW(h, WM_SECOND_INSTANCE, 0, 0)
+        if not args.after_hang:
+            for _ in range(20):
+                h = _u32.FindWindowW(cls_name, None)
+                if h:
+                    _u32.PostMessageW(h, WM_SECOND_INSTANCE, 0, 0)
+                    break
+                time.sleep(0.1)
+            return 0
+        # 看门狗重启：旧实例即将被强行结束，等它释放单实例锁，再多等 2.5 秒让它的
+        # WebView2 子进程退干净（否则新实例初始化 WebView2 会报 0x80080005）
+        _t_wait = time.time()
+        deadline = _t_wait + 15.0
+        acquired = False
+        while time.time() < deadline:
+            time.sleep(0.4)
+            ctypes.set_last_error(0)  # CreateMutexW 成功时不会清 last error，必须手动清
+            _k32.CreateMutexW(None, False, mutex_name)
+            if ctypes.get_last_error() != 183:
+                acquired = True
                 break
-            time.sleep(0.1)
-        return 0
+        if not acquired:
+            log.error("after-hang: old instance still holds the single-instance lock; giving up")
+            return 0
+        log.info("after-hang: lock acquired after %.1fs, waiting 2.5s for old WebView2 to exit", time.time() - _t_wait)
+        time.sleep(2.5)
 
     ctrl = Controller(start_minimized=bool(args.minimized))
     try:
@@ -1448,6 +1484,7 @@ def main() -> int:
             log.warning("main hwnd not found")
         threading.Thread(target=ctrl.worker_loop, daemon=True, name="bt-worker").start()
         threading.Thread(target=_watchdog, daemon=True, name="watchdog").start()
+        threading.Thread(target=_ui_watchdog, daemon=True, name="ui-watchdog").start()
 
     webview.start(on_start, gui="edgechromium")
     log.info("main loop ended")
@@ -1470,6 +1507,110 @@ def main() -> int:
     if _tray is not None:
         _tray.stop()
     return 0
+
+
+def _dump_all_threads(tag: str) -> None:
+    try:
+        frames = sys._current_frames()
+        names = {t.ident: t.name for t in threading.enumerate()}
+        parts = ["==== thread stacks (%s) ====" % tag]
+        for tid, fr in frames.items():
+            try:
+                stack = "".join(traceback.format_stack(fr))
+            except Exception:
+                stack = "<unavailable>"
+            parts.append("--- thread %s [%s] ---\n%s" % (tid, names.get(tid, "?"), stack))
+        log.error("\n".join(parts))
+    except Exception:
+        log.exception("dump stacks failed")
+
+
+def _restart_self() -> None:
+    """界面线程卡死无法自行恢复时：另起一个新实例（延时等本进程退出释放单实例锁）。"""
+    if not IS_FROZEN:
+        return
+    try:
+        exe = sys.executable
+        # PyInstaller 单文件版的子进程环境里带着 _PYI_* / _MEIPASS2（指向旧的临时解包目录），
+        # 不清掉的话新实例会跳过解包、找不到 WebView2 的 DLL 而起不来。
+        env = {}
+        for k, v in _os.environ.items():
+            ku = k.upper()
+            if ku.startswith("_PYI") or ku in ("_MEIPASS2", "MEIPASS"):
+                continue
+            env[k] = v
+        # 用 cmd 的 start 拉起（脱离当前进程的作业对象 / 控制台）；新实例自己会等旧实例释放单实例锁
+        cmdline = 'cmd.exe /d /s /c "start "" "%s" --after-hang"' % exe
+        subprocess.Popen(cmdline, env=env, creationflags=0x08000000, close_fds=True)
+        log.warning("spawned replacement instance: %s --after-hang (env kept: %s)", exe,
+                    sorted(k for k in env if any(t in k.upper() for t in ("PYI", "PYINST", "WEBVIEW", "MEIPASS"))))
+    except Exception:
+        log.exception("restart failed")
+    _os._exit(1)
+
+
+def _ui_probe(hwnd: int, timeout_ms: int = 1200) -> bool:
+    """向主窗口发 WM_NULL 并等它被界面线程处理：界面线程卡住时返回 False。"""
+    try:
+        _u32.SendMessageTimeoutW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM, wt.UINT, wt.UINT, ctypes.POINTER(ctypes.c_size_t)]
+        _u32.SendMessageTimeoutW.restype = ctypes.c_size_t
+        res = ctypes.c_size_t(0)
+        # SMTO_ABORTIFHUNG=0x0002 | SMTO_NORMAL=0
+        return bool(_u32.SendMessageTimeoutW(wt.HWND(hwnd), 0, 0, 0, 0x0002, timeout_ms, ctypes.byref(res)))
+    except Exception:
+        return True
+
+
+def _ui_watchdog() -> None:
+    """双信号看门狗：
+    1) 向界面线程发 WM_NULL，连续 8 秒无人应答 → 界面线程卡死；
+    2) JS 每 2 秒心跳一次 ping，超过 12 秒没心跳 → 渲染进程 / 桥接卡死。
+    任一成立：把各线程栈写进 app.log，然后另起新实例重启。"""
+    dead_since = 0.0
+    dumped = False
+    fail_since = 0.0
+    while not ctrl.stop:
+        time.sleep(1.5)
+        try:
+            now = time.time()
+            hwnd = _main_hwnd
+            ui_ok = True
+            if hwnd:
+                ui_ok = _ui_probe(hwnd)
+            if ui_ok:
+                fail_since = 0.0
+            elif not fail_since:
+                fail_since = now
+                log.warning("UI thread is not answering messages")
+            ui_dead = bool(fail_since) and (now - fail_since) >= 8.0
+
+            if _last_ping <= 0:
+                hb_age = None
+                hb_dead = (now - _START_TS) > 25.0
+            else:
+                hb_age = now - _last_ping
+                hb_dead = hb_age > 12.0
+
+            if ui_dead or hb_dead:
+                if not dead_since:
+                    dead_since = now
+                    log.warning("UI unresponsive (ui_thread=%s, heartbeat=%s)", "dead" if ui_dead else "ok",
+                                ("%.1fs" % hb_age) if hb_age is not None else "none")
+                if not dumped and (now - dead_since) >= 1.0:
+                    dumped = True
+                    log.error("UI hung — dumping threads%s", "" if IS_FROZEN else " (dev mode: no restart)")
+                    _dump_all_threads("ui-hung")
+                    if IS_FROZEN:
+                        _restart_self()
+                    else:
+                        dead_since = now
+            else:
+                if dead_since:
+                    log.info("UI recovered")
+                dead_since = 0.0
+                dumped = False
+        except Exception:
+            log.exception("ui-watchdog error")
 
 
 def _watchdog() -> None:

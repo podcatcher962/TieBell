@@ -8,7 +8,7 @@ Windows 蓝牙小工具（Windows 11 已测试，Windows 10 2004+ 需装 WebView
 
 - 作者：永远的兰兰（Lanlan Eternal）
 - 许可：[MIT](LICENSE)
-- 当前版本：v1.4.0（2026-12-27）
+- 当前版本：v1.4.1（2026-12-27）
 - 作者主页 / 作品集：[podcatcher962.github.io](https://podcatcher962.github.io/)
 
 ![系铃 TieBell 界面（示意，设备名为虚构）](docs/screenshot.png)
@@ -83,6 +83,7 @@ version.py      版本号 / 链接 / 更新记录（唯一出处，含英文更�
 
 ## 更新记录
 
+- **v1.4.1**（2026-12-27）稳定性修复：点「中文 / EN」偶发无响应——去掉窗口置前时挂接前台线程输入队列的写法，加界面看门狗（每 2 秒心跳，连续 9 秒无响应写线程栈到 app.log 并自动重启）；窗口高度同步不再抖动
 - **v1.4.0**（2026-12-27）双语版：窗口顶部新增「中文 / EN」分段开关，整个界面可切换英文——主界面、配对页、设置、使用说明、免责声明、关于与更新、托盘菜单；语言选择会记住；README 双语
 - **v1.3.0**（2026-12-27）声音变响：连上音频设备自动切到 A2DP 立体声并设为默认输出，只走免提通道时卡片提示并可一键「切回立体声」；搜新设备更快更全，刚开机的置顶标「刚出现」并标信号强中弱；卡片「⋯」可解除配对 / 重新配对；手机、平板连上后按真实支持的服务显示能做什么（文件传送、网络共享、媒体音频等）；修复个别设备连接报参数错误
 - **v1.2.1**（2026-12-26）兼容性说明：Windows 10 2004（20H1）及以上可运行（需安装 WebView2 Runtime）；关于页平台标注改为 Windows 11 / 10
@@ -110,7 +111,7 @@ A small Bluetooth utility for Windows (tested on Windows 11; Windows 10 2004+ ne
 
 - Author: 永远的兰兰 (Lanlan Eternal)
 - License: [MIT](LICENSE)
-- Current version: v1.4.0 (2026-12-27)
+- Current version: v1.4.1 (2026-12-27)
 - Homepage / other tools: [podcatcher962.github.io](https://podcatcher962.github.io/)
 
 ![TieBell UI (illustration; device names are fictional)](docs/screenshot.png)
@@ -185,6 +186,7 @@ version.py      version / links / changelogs (single source of truth, incl. Engl
 
 ## Changelog
 
+- **v1.4.1** (2026-12-27) Stability: rare freeze when clicking 中文 / EN — removed the AttachThreadInput call when bringing the window to front, added a UI watchdog (2-second heartbeat; after 9 unresponsive seconds it dumps thread stacks to app.log and restarts itself); steadier height syncing
 - **v1.4.0** (2026-12-27) Bilingual UI: a "中文 / EN" segmented toggle at the top switches the whole interface to English — main view, pairing page, settings, help, disclaimer, about & updates and the tray menu; the choice is remembered; bilingual README
 - **v1.3.0** (2026-12-27) Better sound: connecting audio devices now brings up A2DP stereo and sets it as the default output; when only the Hands-Free channel is active the card shows an amber notice with a one-click "Switch to stereo"; faster, fuller device scan with just-powered-on devices pinned as "Just appeared" and strong / medium / weak signal tags; "⋯" menu on each card to unpair / re-pair; phones and tablets list what their real services allow (file transfer, tethering, media audio…); fixes error 87 when connecting some devices
 - **v1.2.1** (2026-12-26) Compatibility notes: runs on Windows 10 2004 (20H1) or later with the WebView2 Runtime; about page lists Windows 11 / 10

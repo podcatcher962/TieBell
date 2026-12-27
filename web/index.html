@@ -1189,12 +1189,12 @@
     var app = $('#app');
     var h = Math.ceil(app.getBoundingClientRect().height);
     if (h < 120) return;
-    if (Math.abs(h - lastSentH) < 0.6) return;
+    if (Math.abs(h - lastSentH) < 1.2) return;
     lastSentH = h;
     clearTimeout(heightTimer);
     heightTimer = setTimeout(function(){
       if (api()) api().resize(h).catch(function(){});
-    }, 35);
+    }, 50);
   }
 
   /* ---------------- 页面：使用说明 / 免责声明 / 关于与更新 ---------------- */
@@ -2169,6 +2169,7 @@
       if (api()){
         api().boot().then(function(p){
           apply(p);
+          setInterval(function(){ try{ if (api() && api().ping) Promise.resolve(api().ping()).catch(function(){}); }catch(e){} }, 2000);
           setTimeout(function(){
             var h = Math.ceil($('#app').getBoundingClientRect().height);
             lastSentH = h;
